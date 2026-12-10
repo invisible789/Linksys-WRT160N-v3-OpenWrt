@@ -85,17 +85,22 @@ info(f"block size {bsize}, {inodes} inodes, bytes_used {bytes_used}")
 dc = trx.find(b"\xde\xad\xc0\xde", offs[2] + bytes_used)
 chk(dc >= 0, f"deadc0de jffs2 marker present at TRX offset 0x{dc:x}")
 if dc >= 0:
-    chk(dc + 4 == length, "marker is the last thing in the TRX")
+    tail = trx[dc + 4:length]
+    chk(len(tail) < 4096 and tail.strip(b"\x00") == b"",
+        f"after the marker only {len(tail)} bytes of zero padding (trx rounds the end to 4 KiB; the first-boot jffs2 format erases that block)")
     chk((0x40000 + dc) % ERASE == 0, f"marker is erase-block aligned in flash (0x{0x40000 + dc:x}); the overlay starts there")
 
 if len(sys.argv) > 2:
     print("[rootfs contents]")
     open("/tmp/rootfs.sqsh", "wb").write(p2[:bytes_used])
-    r = subprocess.run(["unsquashfs", "-n", "-d", sys.argv[2], "/tmp/rootfs.sqsh"], capture_output=True, text=True)
-    chk(r.returncode == 0, "unsquashfs extracts the rootfs")
+    # as root, so device nodes / ownership / xattrs can be created (a non-root extract exits non-zero on those alone)
+    r = subprocess.run(["sudo", "-n", "unsquashfs", "-n", "-d", sys.argv[2], "/tmp/rootfs.sqsh"], capture_output=True, text=True)
+    chk(r.returncode == 0, f"unsquashfs extracts the rootfs (exit {r.returncode})")
+    if r.returncode != 0: print("\n".join("        " + l for l in (r.stdout + r.stderr).splitlines()[-15:]))
+    subprocess.run(["sudo", "-n", "chmod", "-R", "a+rX", sys.argv[2]], capture_output=True)
     R = sys.argv[2]
     for p in ["sbin/init", "sbin/procd", "etc/preinit", "lib/preinit", "bin/busybox", "sbin/mount_root", "sbin/netifd",
-              "sbin/swconfig", "usr/sbin/nvram", "usr/sbin/dropbear", "etc/inittab", "etc/board.d/02_network",
+              "sbin/swconfig", "usr/sbin/nvram", "usr/sbin/dropbear", "etc/inittab", "etc/board.d/01_network", "lib/preinit/01_sysinfo",
               "lib/upgrade/platform.sh", "sbin/sysupgrade", "usr/bin/otrx"]:
         chk(os.path.lexists(os.path.join(R, p)), f"/{p}")
     ld = [f for f in os.listdir(os.path.join(R, "lib")) if f.startswith("ld-musl")]
@@ -103,6 +108,8 @@ if len(sys.argv) > 2:
     for m in ["leds-gpio", "gpio-button-hotplug"]:
         hits = [os.path.join(dp, f) for dp, _, fs in os.walk(os.path.join(R, "lib/modules")) for f in fs if f.startswith(m)]
         chk(bool(hits), f"module {m}: {[h[len(R):] for h in hits]}")
+    net = open(os.path.join(R, "etc/board.d/01_network")).read()
+    chk("configure_by_vlanports" in net, "board.d/01_network: lan/wan from nvram vlan*ports, fallback lan=eth0 (no boot dependency)")
     pw = open(os.path.join(R, "etc/shadow")).read().split("\n")[0] if os.path.exists(os.path.join(R, "etc/shadow")) else ""
     info(f"root shadow entry: {pw[:20]}... (empty password until passwd)")
 
