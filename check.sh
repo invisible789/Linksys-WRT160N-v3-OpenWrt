@@ -69,6 +69,7 @@ kernel_cfg_checks() {
   chk "no MPTCP / multicast routing in the kernel" bash -c '! grep -qE "^CONFIG_(MPTCP|IP_MROUTE|IPV6_MROUTE)=y" "$1"' _ "$cfg"
   chk "no kallsyms (size)" bash -c '! grep -q "^CONFIG_KALLSYMS=y" "$1"' _ "$cfg"
   chk "optimized for size (-Os)" grep -q '^CONFIG_CC_OPTIMIZE_FOR_SIZE=y' "$cfg"
+  chk "no forced preemption, as on 6.18 (PREEMPT_NONE=y, TINY_RCU=y)" bash -c 'grep -q "^CONFIG_PREEMPT_NONE=y" "$1" && grep -q "^CONFIG_TINY_RCU=y" "$1" && ! grep -q "^CONFIG_PREEMPT=y" "$1"' _ "$cfg"
   chk "no wireless stack in the kernel" bash -c '! grep -qE "^CONFIG_(CFG80211|MAC80211|B43)=(y|m)" "$1"' _ "$cfg"
 }
 
