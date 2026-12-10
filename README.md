@@ -5,7 +5,7 @@ Experimental OpenWrt image for the **Linksys WRT160N v3** (bcm47xx/mips74k: BCM4
 a pinned OpenWrt commit, vendored patches, `CONFIG_TESTING_KERNEL=y`, GitHub Actions.
 
 **Use case: wired-only managed switch behind the E8450.** No Wi-Fi (the BCM4716 radio only has the `b43` driver, which is not
-built), no routing, firewall, DHCP/DNS server, IPv6 or package manager. All five front ports (4x LAN + Internet) are one bridge.
+built), no routing, firewall, DHCP/DNS server or package manager. IPv6 stays in the kernel (OpenWrt no longer lets it be turned off), without MPTCP, multicast routing, SEG6 or L3 master devices. All five front ports (4x LAN + Internet) are one bridge.
 LAN-to-LAN traffic stays inside the BCM5325E; the uplink is 100 Mbit/s by hardware.
 
 | File | Purpose |

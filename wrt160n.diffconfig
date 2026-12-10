@@ -1,5 +1,6 @@
 # Linksys WRT160N v3 (bcm47xx/mips74k, BCM4716 + BCM5325E, 4 MiB flash / 32 MiB RAM) on Linux 7.3 (experimental).
-# Wired-only managed switch behind the E8450: no Wi-Fi, no routing, no firewall, no DHCP/DNS server, no IPv6, no package manager.
+# Wired-only managed switch behind the E8450: no Wi-Fi, no routing, no firewall, no DHCP/DNS server, no package manager.
+# IPv6 stays in the kernel: OpenWrt's IPV6 is def_bool y (not selectable); only its optional extras are turned off below.
 # The flash budget is 0x3B0000 bytes (3776 KiB) for the whole TRX; check.sh post enforces it.
 # Target and device lines are added by the workflow.
 CONFIG_TESTING_KERNEL=y
@@ -24,9 +25,6 @@ CONFIG_TESTING_KERNEL=y
 # CONFIG_PACKAGE_libustream-mbedtls is not set
 # CONFIG_PACKAGE_ca-bundle is not set
 
-# ---- IPv4-only management
-# CONFIG_IPV6 is not set
-
 # ---- kernel size (the options OpenWrt turns off itself for SMALL_FLASH targets; bcm47xx does not set small_flash)
 CONFIG_KERNEL_CC_OPTIMIZE_FOR_SIZE=y
 CONFIG_KERNEL_PROC_STRIPPED=y
@@ -47,3 +45,8 @@ CONFIG_KERNEL_PROC_STRIPPED=y
 # CONFIG_KERNEL_PERF_EVENTS is not set
 # CONFIG_KERNEL_FTRACE is not set
 # CONFIG_KERNEL_IO_URING is not set
+# CONFIG_KERNEL_MPTCP is not set
+# CONFIG_KERNEL_IP_MROUTE is not set
+# CONFIG_KERNEL_IPV6_MROUTE is not set
+# CONFIG_KERNEL_IPV6_SEG6_LWTUNNEL is not set
+# CONFIG_KERNEL_NET_L3_MASTER_DEV is not set

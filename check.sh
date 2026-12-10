@@ -22,7 +22,7 @@ ERASE=$((0x10000))
 JFFS2_MIN_BLOCKS=5      # below this the jffs2 overlay is not usable and OpenWrt falls back to a RAM overlay (settings not kept)
 
 WANT="base-files busybox dropbear netifd uci procd fstools logd mtd swconfig nvram otrx kmod-gpio-button-hotplug kmod-leds-gpio"
-NOT_WANTED="kmod-b43 kmod-mac80211 kmod-cfg80211 wpad-basic-mbedtls hostapd-common dnsmasq firewall4 nftables-json kmod-nft-offload odhcp6c odhcpd-ipv6only ppp ppp-mod-pppoe apk-mbedtls uclient-fetch libustream-mbedtls ca-bundle libmbedtls kmod-ipv6"
+NOT_WANTED="kmod-b43 kmod-mac80211 kmod-cfg80211 wpad-basic-mbedtls hostapd-common dnsmasq firewall4 nftables-json kmod-nft-offload odhcp6c odhcpd-ipv6only ppp ppp-mod-pppoe apk-mbedtls uclient-fetch libustream-mbedtls ca-bundle libmbedtls"
 LUCI_WANT="uhttpd uhttpd-mod-ubus rpcd luci-base luci-mod-admin-full luci-theme-bootstrap"
 # Hardware/boot kernel options the WRT160N v3 needs (bcm47xx config-7.3 + mips74k/config-default); must be =y in the final 7.3 .config.
 KCRIT="BCM47XX BCM47XX_BCMA BCM47XX_NVRAM BCM47XX_SPROM BCM47XX_WDT BCMA BCMA_HOST_SOC BCMA_DRIVER_MIPS BCMA_DRIVER_GPIO BCMA_DRIVER_GMAC_CMN
@@ -66,7 +66,7 @@ kernel_cfg_checks() {
   chk "kernel .config is for $KVER (mips)" grep -q "^# Linux/mips $KVER Kernel Configuration" "$cfg"
   for s in $KCRIT; do chk "CONFIG_$s=y" grep -q "^CONFIG_$s=y" "$cfg"; done
   chk "SSB off on mips74k (BCM4716 is bcma only)" bash -c '! grep -q "^CONFIG_SSB=y" "$1"' _ "$cfg"
-  chk "IPv6 not built in (CONFIG_IPV6 off)" bash -c '! grep -qE "^CONFIG_IPV6=(y|m)" "$1"' _ "$cfg"
+  chk "no MPTCP / multicast routing in the kernel" bash -c '! grep -qE "^CONFIG_(MPTCP|IP_MROUTE|IPV6_MROUTE)=y" "$1"' _ "$cfg"
   chk "no kallsyms (size)" bash -c '! grep -q "^CONFIG_KALLSYMS=y" "$1"' _ "$cfg"
   chk "optimized for size (-Os)" grep -q '^CONFIG_CC_OPTIMIZE_FOR_SIZE=y' "$cfg"
   chk "no wireless stack in the kernel" bash -c '! grep -qE "^CONFIG_(CFG80211|MAC80211|B43)=(y|m)" "$1"' _ "$cfg"
@@ -89,7 +89,7 @@ pre)
     echo "[pre] .config after defconfig"
     chk "testing kernel selected" grep -q "^CONFIG_TESTING_KERNEL=y" .config
     chk "target bcm47xx/mips74k, device $DEVICE" grep -q "^CONFIG_TARGET_bcm47xx_mips74k_DEVICE_${DEVICE}=y" .config
-    chk "IPv6 off" bash -c '! grep -q "^CONFIG_IPV6=y" .config'
+    chk "kernel extras off (MPTCP, multicast routing, SEG6, L3 master)" bash -c '! grep -qE "^CONFIG_KERNEL_(MPTCP|IP_MROUTE|IPV6_MROUTE|IPV6_SEG6_LWTUNNEL|NET_L3_MASTER_DEV)=y" .config'
     for p in $WANT; do chk "package $p selected" grep -q "^CONFIG_PACKAGE_${p}=y" .config; done
     for p in $NOT_WANTED; do chk "package $p NOT selected" bash -c '! grep -q "^CONFIG_PACKAGE_$1=y" .config' _ "$p"; done
     if [ "$LUCI" = 1 ]; then for p in $LUCI_WANT; do chk "LuCI: $p selected" grep -q "^CONFIG_PACKAGE_${p}=y" .config; done; fi
