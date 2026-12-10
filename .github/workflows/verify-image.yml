@@ -1,0 +1,54 @@
+name: Verify a built WRT160N v3 image (before flashing)
+
+# Downloads the image artifact of a finished build run and checks it offline with verify-image.py: Linksys header, TRX
+# CRC/length/offsets, loader.gz, kernel LZMA (decompressed size vs. the lzma-loader at 0x80d00000, version banner, command
+# line), squashfs (xz, size), deadc0de overlay marker and alignment, then the rootfs files needed to boot. Nothing is built.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of the build whose image to verify"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write   # only used to publish the report to branch ci-logs-verify
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the image artifact of run ${{ inputs.run_id }}
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: art
+      - name: Install squashfs-tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools >/dev/null
+      - name: Verify
+        shell: bash
+        run: |
+          set -o pipefail
+          img=$(find art -name '*linksys_wrt160n-v3-squashfs.bin' | head -1)
+          [ -n "$img" ] || { echo "no image in the artifact of run ${{ inputs.run_id }}"; find art; exit 1; }
+          {
+            echo "run ${{ inputs.run_id }} image $(basename "$img")"
+            sha256sum "$img"
+            s=$(find art -name SHA256SUMS.wrt160n | head -1)
+            if [ -n "$s" ]; then (cd "$(dirname "$img")" && sha256sum -c SHA256SUMS.wrt160n) || echo "  FAIL  SHA256SUMS mismatch"; fi
+            python3 verify-image.py "$img" /tmp/rootfs
+          } 2>&1 | tee verify.log
+      - name: Publish report to branch ci-logs-verify
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          [ -f verify.log ] || echo "verify step did not run" > verify.log
+          mkdir -p /tmp/out && cp verify.log /tmp/out/ && cd /tmp/out
+          git init -q && git checkout -q -b ci-logs-verify
+          git config user.name ci && git config user.email ci@example.com
+          git add . && git commit -qm "verify run ${{ inputs.run_id }} (${{ github.run_id }})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-logs-verify
