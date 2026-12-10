@@ -24,7 +24,7 @@ index 4bffe53db3..c59dc6e8f4 100644
  	Build firmware images for Broadcom based BCM47xx/53xx routers with MIPS CPU, *not* ARM.
 diff --git a/target/linux/bcm47xx/config-7.3 b/target/linux/bcm47xx/config-7.3
 new file mode 100644
-index 0000000000..21c5a41adc
+index 0000000000..fb984e50f6
 --- /dev/null
 +++ b/target/linux/bcm47xx/config-7.3
 @@ -0,0 +1,195 @@
@@ -174,7 +174,7 @@ index 0000000000..21c5a41adc
 +CONFIG_PHYLIB=y
 +# CONFIG_PREEMPT is not set
 +# CONFIG_PREEMPT_LAZY is not set
-+CONFIG_PREEMPT_NONE=y
++CONFIG_PREEMPT_VOLUNTARY=y
 +CONFIG_PTP_1588_CLOCK_OPTIONAL=y
 +CONFIG_RANDSTRUCT_NONE=y
 +CONFIG_SERIAL_8250_EXTENDED=y
