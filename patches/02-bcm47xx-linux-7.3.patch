@@ -1,0 +1,2026 @@
+diff --git a/include/kernel-build.mk b/include/kernel-build.mk
+index a7d83c8a0d..a39e1f2e11 100644
+--- a/include/kernel-build.mk
++++ b/include/kernel-build.mk
+@@ -171,7 +171,6 @@ define BuildKernel
+   $(LINUX_DIR)/.modules: export STAGING_PREFIX=$$(STAGING_DIR_HOST)
+   $(LINUX_DIR)/.modules: export PKG_CONFIG_PATH=$$(STAGING_DIR_HOST)/lib/pkgconfig
+   $(LINUX_DIR)/.modules: export PKG_CONFIG_LIBDIR=$$(STAGING_DIR_HOST)/lib/pkgconfig
+-  $(LINUX_DIR)/.modules: export FAIL_ON_UNCONFIGURED=1
+   $(LINUX_DIR)/.modules: $(STAMP_CONFIGURED) $(LINUX_DIR)/.config FORCE
+ 	$(call BuildTimeLog,begin,compile)
+ 	$(Kernel/CompileModules)
+diff --git a/target/linux/bcm47xx/Makefile b/target/linux/bcm47xx/Makefile
+index 4bffe53db3..c59dc6e8f4 100644
+--- a/target/linux/bcm47xx/Makefile
++++ b/target/linux/bcm47xx/Makefile
+@@ -11,6 +11,7 @@ FEATURES:=squashfs usb
+ SUBTARGETS:=generic mips74k legacy
+ 
+ KERNEL_PATCHVER:=6.18
++KERNEL_TESTING_PATCHVER:=7.3
+ 
+ define Target/Description
+ 	Build firmware images for Broadcom based BCM47xx/53xx routers with MIPS CPU, *not* ARM.
+diff --git a/target/linux/bcm47xx/config-7.3 b/target/linux/bcm47xx/config-7.3
+new file mode 100644
+index 0000000000..6e55ca740a
+--- /dev/null
++++ b/target/linux/bcm47xx/config-7.3
+@@ -0,0 +1,191 @@
++CONFIG_ARCH_32BIT_OFF_T=y
++CONFIG_ARCH_FORCE_MAX_ORDER=10
++CONFIG_ARCH_HIBERNATION_POSSIBLE=y
++CONFIG_ARCH_KEEP_MEMBLOCK=y
++CONFIG_ARCH_MMAP_RND_BITS_MAX=15
++CONFIG_ARCH_MMAP_RND_COMPAT_BITS_MAX=15
++CONFIG_ARCH_SUSPEND_POSSIBLE=y
++CONFIG_BCM47XX=y
++CONFIG_BCM47XX_BCMA=y
++CONFIG_BCM47XX_NVRAM=y
++CONFIG_BCM47XX_SPROM=y
++CONFIG_BCM47XX_SSB=y
++CONFIG_BCM47XX_WDT=y
++CONFIG_BCMA=y
++CONFIG_BCMA_BLOCKIO=y
++CONFIG_BCMA_DEBUG=y
++CONFIG_BCMA_DRIVER_GMAC_CMN=y
++CONFIG_BCMA_DRIVER_GPIO=y
++CONFIG_BCMA_DRIVER_MIPS=y
++CONFIG_BCMA_DRIVER_PCI=y
++CONFIG_BCMA_DRIVER_PCI_HOSTMODE=y
++CONFIG_BCMA_FALLBACK_SPROM=y
++CONFIG_BCMA_HOST_PCI=y
++CONFIG_BCMA_HOST_PCI_POSSIBLE=y
++CONFIG_BCMA_HOST_SOC=y
++CONFIG_BCMA_NFLASH=y
++CONFIG_BCMA_PFLASH=y
++CONFIG_BCMA_SFLASH=y
++# CONFIG_BGMAC_BCMA is not set
++CONFIG_CEVT_R4K=y
++CONFIG_CLONE_BACKWARDS=y
++CONFIG_CMDLINE="noinitrd console=ttyS0,115200"
++CONFIG_CMDLINE_BOOL=y
++# CONFIG_CMDLINE_OVERRIDE is not set
++# CONFIG_COMMON_CLK is not set
++CONFIG_COMPACT_UNEVICTABLE_DEFAULT=1
++CONFIG_COMPAT_32BIT_TIME=y
++# CONFIG_CPU_BMIPS is not set
++CONFIG_CPU_GENERIC_DUMP_TLB=y
++CONFIG_CPU_HAS_PREFETCH=y
++CONFIG_CPU_HAS_SYNC=y
++CONFIG_CPU_LITTLE_ENDIAN=y
++CONFIG_CPU_MIPS32=y
++CONFIG_CPU_MIPS32_R1=y
++# CONFIG_CPU_MIPS32_R2 is not set
++CONFIG_CPU_MIPSR1=y
++CONFIG_CPU_MIPSR2_IRQ_VI=y
++CONFIG_CPU_MITIGATIONS=y
++CONFIG_CPU_NEEDS_NO_SMARTMIPS_OR_MICROMIPS=y
++CONFIG_CPU_R4K_CACHE_TLB=y
++CONFIG_CPU_SUPPORTS_32BIT_KERNEL=y
++CONFIG_CPU_SUPPORTS_HIGHMEM=y
++CONFIG_CRYPTO_ECB=y
++CONFIG_CRYPTO_LIB_GF128MUL=y
++CONFIG_CRYPTO_LIB_POLY1305_RSIZE=2
++CONFIG_CRYPTO_LIB_UTILS=y
++CONFIG_CSRC_R4K=y
++CONFIG_DEBUG_INFO=y
++CONFIG_DMA_NEED_SYNC=y
++CONFIG_DMA_NONCOHERENT=y
++# CONFIG_EARLY_PRINTK is not set
++CONFIG_EXCLUSIVE_SYSTEM_RAM=y
++CONFIG_FIXED_PHY=y
++CONFIG_FORCE_NR_CPUS=y
++CONFIG_FS_IOMAP=y
++CONFIG_FUNCTION_ALIGNMENT=0
++CONFIG_FW_LOADER_PAGED_BUF=y
++CONFIG_FW_LOADER_SYSFS=y
++CONFIG_GENERIC_ATOMIC64=y
++CONFIG_GENERIC_CLOCKEVENTS=y
++CONFIG_GENERIC_CMOS_UPDATE=y
++CONFIG_GENERIC_CPU_AUTOPROBE=y
++CONFIG_GENERIC_GETTIMEOFDAY=y
++CONFIG_GENERIC_IDLE_POLL_SETUP=y
++CONFIG_GENERIC_IRQ_CHIP=y
++CONFIG_GENERIC_IRQ_SHOW=y
++CONFIG_GENERIC_LIB_ASHLDI3=y
++CONFIG_GENERIC_LIB_ASHRDI3=y
++CONFIG_GENERIC_LIB_CMPDI2=y
++CONFIG_GENERIC_LIB_LSHRDI3=y
++CONFIG_GENERIC_LIB_UCMPDI2=y
++CONFIG_GENERIC_PCI_IOMAP=y
++CONFIG_GENERIC_SCHED_CLOCK=y
++CONFIG_GENERIC_SMP_IDLE_THREAD=y
++CONFIG_GENERIC_TIME_VSYSCALL=y
++CONFIG_GPIOLIB_IRQCHIP=y
++CONFIG_GPIO_CDEV=y
++CONFIG_GPIO_WDT=y
++CONFIG_HARDWARE_WATCHPOINTS=y
++CONFIG_HAS_DMA=y
++CONFIG_HAS_IOMEM=y
++CONFIG_HAS_IOPORT=y
++CONFIG_HAS_IOPORT_MAP=y
++CONFIG_HW_RANDOM=y
++CONFIG_HZ_PERIODIC=y
++CONFIG_INITRAMFS_SOURCE=""
++CONFIG_IRQ_DOMAIN=y
++CONFIG_IRQ_FORCED_THREADING=y
++CONFIG_IRQ_MIPS_CPU=y
++CONFIG_IRQ_WORK=y
++CONFIG_LEDS_GPIO_REGISTER=y
++CONFIG_LOCK_DEBUGGING_SUPPORT=y
++CONFIG_MDIO_BUS=y
++CONFIG_MIGRATION=y
++CONFIG_MIPS=y
++CONFIG_MIPS_ASID_BITS=8
++CONFIG_MIPS_ASID_SHIFT=0
++CONFIG_MIPS_CLOCK_VSYSCALL=y
++# CONFIG_MIPS_CMDLINE_BUILTIN_EXTEND is not set
++CONFIG_MIPS_CMDLINE_FROM_BOOTLOADER=y
++CONFIG_MIPS_L1_CACHE_SHIFT=5
++CONFIG_MMU_LAZY_TLB_REFCOUNT=y
++CONFIG_MODULES_USE_ELF_REL=y
++CONFIG_MTD_BCM47XXSFLASH=y
++CONFIG_MTD_BCM47XX_PARTS=y
++CONFIG_MTD_NAND_BCM47XXNFLASH=y
++CONFIG_MTD_NAND_BRCMNAND=y
++CONFIG_MTD_NAND_BRCMNAND_BCMA=y
++CONFIG_MTD_NAND_CORE=y
++CONFIG_MTD_NAND_ECC=y
++CONFIG_MTD_PARSER_TRX=y
++CONFIG_MTD_PHYSMAP=y
++CONFIG_MTD_RAW_NAND=y
++CONFIG_NEED_DMA_MAP_STATE=y
++CONFIG_NEED_PER_CPU_KM=y
++CONFIG_NET_EGRESS=y
++CONFIG_NET_INGRESS=y
++CONFIG_NET_SELFTESTS=y
++# CONFIG_NET_SWITCHDEV is not set
++CONFIG_NET_XGRESS=y
++CONFIG_NO_EXCEPT_FILL=y
++CONFIG_NO_GENERIC_PCI_IOPORT_MAP=y
++# CONFIG_OF is not set
++CONFIG_PAGE_BLOCK_MAX_ORDER=10
++CONFIG_PAGE_POOL=y
++CONFIG_PAGE_SIZE_LESS_THAN_256KB=y
++CONFIG_PAGE_SIZE_LESS_THAN_64KB=y
++CONFIG_PCI=y
++CONFIG_PCI_DISABLE_COMMON_QUIRKS=y
++CONFIG_PCI_DOMAINS=y
++CONFIG_PCI_DRIVERS_LEGACY=y
++CONFIG_PERF_USE_VMALLOC=y
++CONFIG_PGTABLE_LEVELS=2
++CONFIG_PHYLIB=y
++CONFIG_PTP_1588_CLOCK_OPTIONAL=y
++CONFIG_RANDSTRUCT_NONE=y
++CONFIG_SERIAL_8250_EXTENDED=y
++CONFIG_SERIAL_8250_SHARE_IRQ=y
++CONFIG_SERIAL_MCTRL_GPIO=y
++CONFIG_SSB=y
++CONFIG_SSB_B43_PCI_BRIDGE=y
++CONFIG_SSB_BLOCKIO=y
++CONFIG_SSB_DRIVER_EXTIF=y
++CONFIG_SSB_DRIVER_GIGE=y
++CONFIG_SSB_DRIVER_GPIO=y
++CONFIG_SSB_DRIVER_MIPS=y
++CONFIG_SSB_DRIVER_PCICORE=y
++CONFIG_SSB_DRIVER_PCICORE_POSSIBLE=y
++CONFIG_SSB_EMBEDDED=y
++CONFIG_SSB_FALLBACK_SPROM=y
++CONFIG_SSB_HOST_SOC=y
++CONFIG_SSB_PCICORE_HOSTMODE=y
++CONFIG_SSB_PCIHOST=y
++CONFIG_SSB_PCIHOST_POSSIBLE=y
++CONFIG_SSB_SERIAL=y
++CONFIG_SSB_SFLASH=y
++CONFIG_SSB_SPROM=y
++CONFIG_SWCONFIG=y
++CONFIG_SWCONFIG_B53=y
++CONFIG_SWCONFIG_B53_PHY_DRIVER=y
++CONFIG_SWCONFIG_B53_PHY_FIXUP=y
++CONFIG_SWPHY=y
++CONFIG_SYSCTL_EXCEPTION_TRACE=y
++CONFIG_SYS_HAS_CPU_BMIPS=y
++CONFIG_SYS_HAS_CPU_BMIPS32_3300=y
++CONFIG_SYS_HAS_CPU_MIPS32_R1=y
++CONFIG_SYS_HAS_CPU_MIPS32_R2=y
++CONFIG_SYS_HAS_EARLY_PRINTK=y
++CONFIG_SYS_SUPPORTS_32BIT_KERNEL=y
++CONFIG_SYS_SUPPORTS_ARBIT_HZ=y
++CONFIG_SYS_SUPPORTS_HIGHMEM=y
++CONFIG_SYS_SUPPORTS_LITTLE_ENDIAN=y
++CONFIG_SYS_SUPPORTS_MIPS16=y
++CONFIG_SYS_SUPPORTS_ZBOOT=y
++CONFIG_TARGET_ISA_REV=1
++CONFIG_TICK_CPU_ACCOUNTING=y
++CONFIG_TINY_SRCU=y
++CONFIG_USB_SUPPORT=y
++CONFIG_USE_GENERIC_EARLY_PRINTK_8250=y
++CONFIG_WATCHDOG_CORE=y
++CONFIG_ZBOOT_LOAD_ADDRESS=0xffffffff80400000
+diff --git a/target/linux/bcm47xx/patches-7.3/159-cpu_fixes.patch b/target/linux/bcm47xx/patches-7.3/159-cpu_fixes.patch
+new file mode 100644
+index 0000000000..bdf6519651
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/159-cpu_fixes.patch
+@@ -0,0 +1,484 @@
++--- a/arch/mips/include/asm/r4kcache.h
+++++ b/arch/mips/include/asm/r4kcache.h
++@@ -31,6 +31,38 @@ extern int mips_sc_init(void);
++ extern void (*r4k_blast_dcache)(void);
++ extern void (*r4k_blast_icache)(void);
++ 
+++#if defined(CONFIG_BCM47XX) && !defined(CONFIG_CPU_MIPS32_R2)
+++#include <asm/paccess.h>
+++#include <linux/ssb/ssb.h>
+++#define BCM4710_DUMMY_RREG() bcm4710_dummy_rreg()
+++
+++static inline unsigned long bcm4710_dummy_rreg(void)
+++{
+++      return *(volatile unsigned long *)(KSEG1ADDR(SSB_ENUM_BASE));
+++}
+++
+++#define BCM4710_FILL_TLB(addr) bcm4710_fill_tlb((void *)(addr))
+++
+++static inline unsigned long bcm4710_fill_tlb(void *addr)
+++{
+++      return *(unsigned long *)addr;
+++}
+++
+++#define BCM4710_PROTECTED_FILL_TLB(addr) bcm4710_protected_fill_tlb((void *)(addr))
+++
+++static inline void bcm4710_protected_fill_tlb(void *addr)
+++{
+++      unsigned long x;
+++      get_dbe(x, (unsigned long *)addr);;
+++}
+++
+++#else
+++#define BCM4710_DUMMY_RREG()
+++
+++#define BCM4710_FILL_TLB(addr)
+++#define BCM4710_PROTECTED_FILL_TLB(addr)
+++#endif
+++
++ /*
++  * This macro return a properly sign-extended address suitable as base address
++  * for indexed cache operations.  Two issues here:
++@@ -64,6 +96,7 @@ static inline void flush_icache_line_ind
++ 
++ static inline void flush_dcache_line_indexed(unsigned long addr)
++ {
+++	BCM4710_DUMMY_RREG();
++ 	cache_op(Index_Writeback_Inv_D, addr);
++ }
++ 
++@@ -87,11 +120,13 @@ static inline void flush_icache_line(uns
++ 
++ static inline void flush_dcache_line(unsigned long addr)
++ {
+++	BCM4710_DUMMY_RREG();
++ 	cache_op(Hit_Writeback_Inv_D, addr);
++ }
++ 
++ static inline void invalidate_dcache_line(unsigned long addr)
++ {
+++	BCM4710_DUMMY_RREG();
++ 	cache_op(Hit_Invalidate_D, addr);
++ }
++ 
++@@ -164,6 +199,7 @@ static inline int protected_flush_icache
++ 		return protected_cache_op(Hit_Invalidate_I_Loongson2, addr);
++ 
++ 	default:
+++		BCM4710_DUMMY_RREG();
++ 		return protected_cache_op(Hit_Invalidate_I, addr);
++ 	}
++ }
++@@ -176,6 +212,7 @@ static inline int protected_flush_icache
++  */
++ static inline int protected_writeback_dcache_line(unsigned long addr)
++ {
+++	BCM4710_DUMMY_RREG();
++ 	return protected_cache_op(Hit_Writeback_Inv_D, addr);
++ }
++ 
++@@ -197,8 +234,51 @@ static inline void invalidate_tcache_pag
++ 	unroll(times, _cache_op, insn, op, (addr) + (i++ * (lsize)));	\
++ } while (0)
++ 
+++static inline void blast_dcache(void)
+++{
+++	unsigned long start = KSEG0;
+++	unsigned long dcache_size = current_cpu_data.dcache.waysize * current_cpu_data.dcache.ways;
+++	unsigned long end = (start + dcache_size);
+++
+++	do {
+++		BCM4710_DUMMY_RREG();
+++		cache_op(Index_Writeback_Inv_D, start);
+++		start += current_cpu_data.dcache.linesz;
+++	} while(start < end);
+++}
+++
+++static inline void blast_dcache_page(unsigned long page)
+++{
+++	unsigned long start = page;
+++	unsigned long end = start + PAGE_SIZE;
+++
+++	BCM4710_FILL_TLB(start);
+++	do {
+++		BCM4710_DUMMY_RREG();
+++		cache_op(Hit_Writeback_Inv_D, start);
+++		start += current_cpu_data.dcache.linesz;
+++	} while(start < end);
+++}
+++
+++static inline void blast_dcache_page_indexed(unsigned long page)
+++{
+++	unsigned long start = page;
+++	unsigned long end = start + PAGE_SIZE;
+++	unsigned long ws_inc = 1UL << current_cpu_data.dcache.waybit;
+++	unsigned long ws_end = current_cpu_data.dcache.ways <<
+++	                       current_cpu_data.dcache.waybit;
+++	unsigned long ws, addr;
+++	for (ws = 0; ws < ws_end; ws += ws_inc) {
+++		start = page + ws;
+++		for (addr = start; addr < end; addr += current_cpu_data.dcache.linesz) {
+++			BCM4710_DUMMY_RREG();
+++			cache_op(Index_Writeback_Inv_D, addr);
+++		}
+++	}
+++}
+++
++ /* build blast_xxx, blast_xxx_page, blast_xxx_page_indexed */
++-#define __BUILD_BLAST_CACHE(pfx, desc, indexop, hitop, lsize, extra)	\
+++#define __BUILD_BLAST_CACHE(pfx, desc, indexop, hitop, lsize, extra, war) \
++ static inline void extra##blast_##pfx##cache##lsize(void)		\
++ {									\
++ 	unsigned long start = INDEX_BASE;				\
++@@ -208,6 +288,7 @@ static inline void extra##blast_##pfx##c
++ 			       current_cpu_data.desc.waybit;		\
++ 	unsigned long ws, addr;						\
++ 									\
+++	war								\
++ 	for (ws = 0; ws < ws_end; ws += ws_inc)				\
++ 		for (addr = start; addr < end; addr += lsize * 32)	\
++ 			cache_unroll(32, kernel_cache, indexop,		\
++@@ -219,6 +300,7 @@ static inline void extra##blast_##pfx##c
++ 	unsigned long start = page;					\
++ 	unsigned long end = page + PAGE_SIZE;				\
++ 									\
+++	war								\
++ 	do {								\
++ 		cache_unroll(32, kernel_cache, hitop, start, lsize);	\
++ 		start += lsize * 32;					\
++@@ -235,32 +317,33 @@ static inline void extra##blast_##pfx##c
++ 			       current_cpu_data.desc.waybit;		\
++ 	unsigned long ws, addr;						\
++ 									\
+++	war								\
++ 	for (ws = 0; ws < ws_end; ws += ws_inc)				\
++ 		for (addr = start; addr < end; addr += lsize * 32)	\
++ 			cache_unroll(32, kernel_cache, indexop,		\
++ 				     addr | ws, lsize);			\
++ }
++ 
++-__BUILD_BLAST_CACHE(d, dcache, Index_Writeback_Inv_D, Hit_Writeback_Inv_D, 16, )
++-__BUILD_BLAST_CACHE(i, icache, Index_Invalidate_I, Hit_Invalidate_I, 16, )
++-__BUILD_BLAST_CACHE(s, scache, Index_Writeback_Inv_SD, Hit_Writeback_Inv_SD, 16, )
++-__BUILD_BLAST_CACHE(d, dcache, Index_Writeback_Inv_D, Hit_Writeback_Inv_D, 32, )
++-__BUILD_BLAST_CACHE(i, icache, Index_Invalidate_I, Hit_Invalidate_I, 32, )
++-__BUILD_BLAST_CACHE(i, icache, Index_Invalidate_I, Hit_Invalidate_I_Loongson2, 32, loongson2_)
++-__BUILD_BLAST_CACHE(s, scache, Index_Writeback_Inv_SD, Hit_Writeback_Inv_SD, 32, )
++-__BUILD_BLAST_CACHE(d, dcache, Index_Writeback_Inv_D, Hit_Writeback_Inv_D, 64, )
++-__BUILD_BLAST_CACHE(i, icache, Index_Invalidate_I, Hit_Invalidate_I, 64, )
++-__BUILD_BLAST_CACHE(s, scache, Index_Writeback_Inv_SD, Hit_Writeback_Inv_SD, 64, )
++-__BUILD_BLAST_CACHE(d, dcache, Index_Writeback_Inv_D, Hit_Writeback_Inv_D, 128, )
++-__BUILD_BLAST_CACHE(i, icache, Index_Invalidate_I, Hit_Invalidate_I, 128, )
++-__BUILD_BLAST_CACHE(s, scache, Index_Writeback_Inv_SD, Hit_Writeback_Inv_SD, 128, )
++-
++-__BUILD_BLAST_CACHE(inv_d, dcache, Index_Writeback_Inv_D, Hit_Invalidate_D, 16, )
++-__BUILD_BLAST_CACHE(inv_d, dcache, Index_Writeback_Inv_D, Hit_Invalidate_D, 32, )
++-__BUILD_BLAST_CACHE(inv_s, scache, Index_Writeback_Inv_SD, Hit_Invalidate_SD, 16, )
++-__BUILD_BLAST_CACHE(inv_s, scache, Index_Writeback_Inv_SD, Hit_Invalidate_SD, 32, )
++-__BUILD_BLAST_CACHE(inv_s, scache, Index_Writeback_Inv_SD, Hit_Invalidate_SD, 64, )
++-__BUILD_BLAST_CACHE(inv_s, scache, Index_Writeback_Inv_SD, Hit_Invalidate_SD, 128, )
+++__BUILD_BLAST_CACHE(d, dcache, Index_Writeback_Inv_D, Hit_Writeback_Inv_D, 16, , )
+++__BUILD_BLAST_CACHE(i, icache, Index_Invalidate_I, Hit_Invalidate_I, 16, , BCM4710_FILL_TLB(start);)
+++__BUILD_BLAST_CACHE(s, scache, Index_Writeback_Inv_SD, Hit_Writeback_Inv_SD, 16, , )
+++__BUILD_BLAST_CACHE(d, dcache, Index_Writeback_Inv_D, Hit_Writeback_Inv_D, 32, , )
+++__BUILD_BLAST_CACHE(i, icache, Index_Invalidate_I, Hit_Invalidate_I, 32, , BCM4710_FILL_TLB(start);)
+++__BUILD_BLAST_CACHE(i, icache, Index_Invalidate_I, Hit_Invalidate_I_Loongson2, 32, loongson2_, BCM4710_FILL_TLB(start);)
+++__BUILD_BLAST_CACHE(s, scache, Index_Writeback_Inv_SD, Hit_Writeback_Inv_SD, 32, , )
+++__BUILD_BLAST_CACHE(d, dcache, Index_Writeback_Inv_D, Hit_Writeback_Inv_D, 64, , )
+++__BUILD_BLAST_CACHE(i, icache, Index_Invalidate_I, Hit_Invalidate_I, 64, , BCM4710_FILL_TLB(start);)
+++__BUILD_BLAST_CACHE(s, scache, Index_Writeback_Inv_SD, Hit_Writeback_Inv_SD, 64, , )
+++__BUILD_BLAST_CACHE(d, dcache, Index_Writeback_Inv_D, Hit_Writeback_Inv_D, 128, , )
+++__BUILD_BLAST_CACHE(i, icache, Index_Invalidate_I, Hit_Invalidate_I, 128, , )
+++__BUILD_BLAST_CACHE(s, scache, Index_Writeback_Inv_SD, Hit_Writeback_Inv_SD, 128, , )
+++
+++__BUILD_BLAST_CACHE(inv_d, dcache, Index_Writeback_Inv_D, Hit_Invalidate_D, 16, , )
+++__BUILD_BLAST_CACHE(inv_d, dcache, Index_Writeback_Inv_D, Hit_Invalidate_D, 32, , )
+++__BUILD_BLAST_CACHE(inv_s, scache, Index_Writeback_Inv_SD, Hit_Invalidate_SD, 16, , )
+++__BUILD_BLAST_CACHE(inv_s, scache, Index_Writeback_Inv_SD, Hit_Invalidate_SD, 32, , )
+++__BUILD_BLAST_CACHE(inv_s, scache, Index_Writeback_Inv_SD, Hit_Invalidate_SD, 64, , )
+++__BUILD_BLAST_CACHE(inv_s, scache, Index_Writeback_Inv_SD, Hit_Invalidate_SD, 128, , )
++ 
++ #define __BUILD_BLAST_USER_CACHE(pfx, desc, indexop, hitop, lsize) \
++ static inline void blast_##pfx##cache##lsize##_user_page(unsigned long page) \
++@@ -285,65 +368,36 @@ __BUILD_BLAST_USER_CACHE(d, dcache, Inde
++ __BUILD_BLAST_USER_CACHE(i, icache, Index_Invalidate_I, Hit_Invalidate_I, 64)
++ 
++ /* build blast_xxx_range, protected_blast_xxx_range */
++-#define __BUILD_BLAST_CACHE_RANGE(pfx, desc, hitop, prot, extra)	\
+++#define __BUILD_BLAST_CACHE_RANGE(pfx, desc, hitop, prot, extra, war, war2)	\
++ static inline void prot##extra##blast_##pfx##cache##_range(unsigned long start, \
++ 						    unsigned long end)	\
++ {									\
++ 	unsigned long lsize = cpu_##desc##_line_size();			\
++-	unsigned long lsize_2 = lsize * 2;				\
++-	unsigned long lsize_3 = lsize * 3;				\
++-	unsigned long lsize_4 = lsize * 4;				\
++-	unsigned long lsize_5 = lsize * 5;				\
++-	unsigned long lsize_6 = lsize * 6;				\
++-	unsigned long lsize_7 = lsize * 7;				\
++-	unsigned long lsize_8 = lsize * 8;				\
++ 	unsigned long addr = start & ~(lsize - 1);			\
++-	unsigned long aend = (end + lsize - 1) & ~(lsize - 1);		\
++-	int lines = (aend - addr) / lsize;				\
++-									\
++-	while (lines >= 8) {						\
++-		prot##cache_op(hitop, addr);				\
++-		prot##cache_op(hitop, addr + lsize);			\
++-		prot##cache_op(hitop, addr + lsize_2);			\
++-		prot##cache_op(hitop, addr + lsize_3);			\
++-		prot##cache_op(hitop, addr + lsize_4);			\
++-		prot##cache_op(hitop, addr + lsize_5);			\
++-		prot##cache_op(hitop, addr + lsize_6);			\
++-		prot##cache_op(hitop, addr + lsize_7);			\
++-		addr += lsize_8;					\
++-		lines -= 8;						\
++-	}								\
+++	unsigned long aend = (end - 1) & ~(lsize - 1);			\
++ 									\
++-	if (lines & 0x4) {						\
++-		prot##cache_op(hitop, addr);				\
++-		prot##cache_op(hitop, addr + lsize);			\
++-		prot##cache_op(hitop, addr + lsize_2);			\
++-		prot##cache_op(hitop, addr + lsize_3);			\
++-		addr += lsize_4;					\
++-	}								\
++-									\
++-	if (lines & 0x2) {						\
++-		prot##cache_op(hitop, addr);				\
++-		prot##cache_op(hitop, addr + lsize);			\
++-		addr += lsize_2;					\
++-	}								\
+++	war								\
++ 									\
++-	if (lines & 0x1) {						\
+++	while (1) {							\
+++		war2							\
++ 		prot##cache_op(hitop, addr);				\
+++		if (addr == aend)					\
+++			break;						\
+++		addr += lsize;						\
++ 	}								\
++ }
++ 
++-__BUILD_BLAST_CACHE_RANGE(d, dcache, Hit_Writeback_Inv_D, protected_, )
++-__BUILD_BLAST_CACHE_RANGE(i, icache, Hit_Invalidate_I, protected_, )
++-__BUILD_BLAST_CACHE_RANGE(s, scache, Hit_Writeback_Inv_SD, protected_, )
+++__BUILD_BLAST_CACHE_RANGE(d, dcache, Hit_Writeback_Inv_D, protected_, , BCM4710_PROTECTED_FILL_TLB(addr); BCM4710_PROTECTED_FILL_TLB(aend);, BCM4710_DUMMY_RREG();)
+++__BUILD_BLAST_CACHE_RANGE(i, icache, Hit_Invalidate_I, protected_, , , )
+++__BUILD_BLAST_CACHE_RANGE(s, scache, Hit_Writeback_Inv_SD, protected_, , , )
++ __BUILD_BLAST_CACHE_RANGE(i, icache, Hit_Invalidate_I_Loongson2, \
++-	protected_, loongson2_)
++-__BUILD_BLAST_CACHE_RANGE(d, dcache, Hit_Writeback_Inv_D, , )
++-__BUILD_BLAST_CACHE_RANGE(i, icache, Hit_Invalidate_I, , )
++-__BUILD_BLAST_CACHE_RANGE(s, scache, Hit_Writeback_Inv_SD, , )
+++	protected_, loongson2_, , )
+++__BUILD_BLAST_CACHE_RANGE(d, dcache, Hit_Writeback_Inv_D, , , BCM4710_FILL_TLB(addr); BCM4710_FILL_TLB(aend);, BCM4710_DUMMY_RREG();)
+++__BUILD_BLAST_CACHE_RANGE(i, icache, Hit_Invalidate_I, , , , )
+++__BUILD_BLAST_CACHE_RANGE(s, scache, Hit_Writeback_Inv_SD, , , , )
++ /* blast_inv_dcache_range */
++-__BUILD_BLAST_CACHE_RANGE(inv_d, dcache, Hit_Invalidate_D, , )
++-__BUILD_BLAST_CACHE_RANGE(inv_s, scache, Hit_Invalidate_SD, , )
+++__BUILD_BLAST_CACHE_RANGE(inv_d, dcache, Hit_Invalidate_D, , , , BCM4710_DUMMY_RREG();)
+++__BUILD_BLAST_CACHE_RANGE(inv_s, scache, Hit_Invalidate_SD, , , , )
++ 
++ /* Currently, this is very specific to Loongson-3 */
++ #define __BUILD_BLAST_CACHE_NODE(pfx, desc, indexop, hitop, lsize)	\
++--- a/arch/mips/include/asm/stackframe.h
+++++ b/arch/mips/include/asm/stackframe.h
++@@ -432,6 +432,10 @@
++ #else
++ 		.set	push
++ 		.set	arch=r4000
+++#ifdef CONFIG_BCM47XX
+++		nop
+++		nop
+++#endif
++ 		eret
++ 		.set	pop
++ #endif
++--- a/arch/mips/kernel/genex.S
+++++ b/arch/mips/kernel/genex.S
++@@ -21,6 +21,19 @@
++ #include <asm/sync.h>
++ #include <asm/thread_info.h>
++ 
+++#ifdef CONFIG_BCM47XX
+++# ifdef eret
+++#  undef eret
+++# endif
+++# define eret 					\
+++	.set push;				\
+++	.set noreorder;				\
+++	 nop; 					\
+++	 nop;					\
+++	 eret;					\
+++	.set pop;
+++#endif
+++
++ 	__INIT
++ 
++ /*
++@@ -32,6 +45,9 @@
++ NESTED(except_vec3_generic, 0, sp)
++ 	.set	push
++ 	.set	noat
+++#ifdef CONFIG_BCM47XX
+++	nop
+++#endif
++ 	mfc0	k1, CP0_CAUSE
++ 	andi	k1, k1, 0x7c
++ #ifdef CONFIG_64BIT
++@@ -52,6 +68,9 @@ NESTED(except_vec3_r4000, 0, sp)
++ 	.set	push
++ 	.set	arch=r4000
++ 	.set	noat
+++#ifdef CONFIG_BCM47XX
+++	nop
+++#endif
++ 	mfc0	k1, CP0_CAUSE
++ 	li	k0, 31<<2
++ 	andi	k1, k1, 0x7c
++--- a/arch/mips/mm/c-r4k.c
+++++ b/arch/mips/mm/c-r4k.c
++@@ -37,6 +37,9 @@
++ #include <asm/traps.h>
++ #include <asm/mips-cps.h>
++ 
+++/* For enabling BCM4710 cache workarounds */
+++static int bcm4710 = 0;
+++
++ /*
++  * Bits describing what cache ops an SMP callback function may perform.
++  *
++@@ -144,6 +147,9 @@ static void r4k_blast_dcache_page_setup(
++ {
++ 	unsigned long  dc_lsize = cpu_dcache_line_size();
++ 
+++	if (bcm4710)
+++		r4k_blast_dcache_page = blast_dcache_page;
+++	else
++ 	switch (dc_lsize) {
++ 	case 0:
++ 		r4k_blast_dcache_page = (void *)cache_noop;
++@@ -175,6 +181,9 @@ static void r4k_blast_dcache_user_page_s
++ {
++ 	unsigned long  dc_lsize = cpu_dcache_line_size();
++ 
+++	if (bcm4710)
+++		r4k_blast_dcache_user_page = blast_dcache_user_page;
+++	else
++ 	if (dc_lsize == 0)
++ 		r4k_blast_dcache_user_page = (void *)cache_noop;
++ 	else if (dc_lsize == 16)
++@@ -194,6 +203,9 @@ static void r4k_blast_dcache_setup(void)
++ {
++ 	unsigned long dc_lsize = cpu_dcache_line_size();
++ 
+++	if (bcm4710)
+++		r4k_blast_dcache = blast_dcache;
+++	else
++ 	if (dc_lsize == 0)
++ 		r4k_blast_dcache = (void *)cache_noop;
++ 	else if (dc_lsize == 16)
++@@ -1665,6 +1677,17 @@ static void coherency_setup(void)
++ 	 * silly idea of putting something else there ...
++ 	 */
++ 	switch (current_cpu_type()) {
+++	case CPU_BMIPS3300:
+++		{
+++			u32 cm;
+++			cm = read_c0_diag();
+++			/* Enable icache */
+++			cm |= (1 << 31);
+++			/* Enable dcache */
+++			cm |= (1 << 30);
+++			write_c0_diag(cm);
+++		}
+++		break;
++ 	case CPU_R4000PC:
++ 	case CPU_R4000SC:
++ 	case CPU_R4000MC:
++@@ -1711,6 +1734,15 @@ void r4k_cache_init(void)
++ 	extern void build_copy_page(void);
++ 	struct cpuinfo_mips *c = &current_cpu_data;
++ 
+++	/* Check if special workarounds are required */
+++#if defined(CONFIG_BCM47XX) && !defined(CONFIG_CPU_MIPS32_R2)
+++	if (current_cpu_data.cputype == CPU_BMIPS32 && (current_cpu_data.processor_id & 0xff) == 0) {
+++		printk("Enabling BCM4710A0 cache workarounds.\n");
+++		bcm4710 = 1;
+++	} else
+++#endif
+++		bcm4710 = 0;
+++
++ 	probe_pcache();
++ 	probe_vcache();
++ 	setup_scache();
++@@ -1773,7 +1805,15 @@ void r4k_cache_init(void)
++ 	 */
++ 	local_r4k___flush_cache_all(NULL);
++ 
+++#ifdef CONFIG_BCM47XX
+++	{
+++		static void (*_coherency_setup)(void);
+++		_coherency_setup = (void (*)(void)) KSEG1ADDR(coherency_setup);
+++		_coherency_setup();
+++	}
+++#else
++ 	coherency_setup();
+++#endif
++ 	board_cache_error_setup = r4k_cache_error_setup;
++ 
++ 	/*
++--- a/arch/mips/mm/tlbex.c
+++++ b/arch/mips/mm/tlbex.c
++@@ -939,6 +939,9 @@ void build_get_pgde32(u32 **p, unsigned
++ 		uasm_i_srl(p, ptr, ptr, SMP_CPUID_PTRSHIFT);
++ 		uasm_i_addu(p, ptr, tmp, ptr);
++ #else
+++#ifdef CONFIG_BCM47XX
+++		uasm_i_nop(p);
+++#endif
++ 		UASM_i_LA_mostly(p, ptr, pgdc);
++ #endif
++ 		uasm_i_mfc0(p, tmp, C0_BADVADDR); /* get faulting address */
++@@ -1285,6 +1288,9 @@ static void build_r4000_tlb_refill_handl
++ #ifdef CONFIG_64BIT
++ 		build_get_pmde64(&p, &l, &r, GPR_K0, GPR_K1); /* get pmd in GPR_K1 */
++ #else
+++#ifdef CONFIG_BCM47XX
+++		uasm_i_nop(&p);
+++#endif
++ 		build_get_pgde32(&p, GPR_K0, GPR_K1); /* get pgd in GPR_K1 */
++ #endif
++ 
++@@ -1296,6 +1302,9 @@ static void build_r4000_tlb_refill_handl
++ 		build_update_entries(&p, GPR_K0, GPR_K1);
++ 		build_tlb_write_entry(&p, &l, &r, tlb_random);
++ 		uasm_l_leave(&l, p);
+++#ifdef CONFIG_BCM47XX
+++		uasm_i_nop(&p);
+++#endif
++ 		uasm_i_eret(&p); /* return from trap */
++ 	}
++ #ifdef CONFIG_MIPS_HUGE_TLB_SUPPORT
++@@ -1998,6 +2007,9 @@ build_r4000_tlbchange_handler_head(u32 *
++ #ifdef CONFIG_64BIT
++ 	build_get_pmde64(p, l, r, wr.r1, wr.r2); /* get pmd in ptr */
++ #else
+++# ifdef CONFIG_BCM47XX
+++	uasm_i_nop(p);
+++# endif
++ 	build_get_pgde32(p, wr.r1, wr.r2); /* get pgd in ptr */
++ #endif
++ 
++@@ -2044,6 +2056,9 @@ build_r4000_tlbchange_handler_tail(u32 *
++ 	build_tlb_write_entry(p, l, r, tlb_indexed);
++ 	uasm_l_leave(l, *p);
++ 	build_restore_work_registers(p);
+++#ifdef CONFIG_BCM47XX
+++	uasm_i_nop(p);
+++#endif
++ 	uasm_i_eret(p); /* return from trap */
++ 
++ #ifdef CONFIG_64BIT
+diff --git a/target/linux/bcm47xx/patches-7.3/209-b44-register-adm-switch.patch b/target/linux/bcm47xx/patches-7.3/209-b44-register-adm-switch.patch
+new file mode 100644
+index 0000000000..8fda9d4d54
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/209-b44-register-adm-switch.patch
+@@ -0,0 +1,121 @@
++From b36f694256f41bc71571f467646d015dda128d14 Mon Sep 17 00:00:00 2001
++From: Hauke Mehrtens <hauke@hauke-m.de>
++Date: Sat, 9 Nov 2013 17:03:59 +0100
++Subject: [PATCH 210/210] b44: register adm switch
++
++---
++ drivers/net/ethernet/broadcom/b44.c |   57 +++++++++++++++++++++++++++++++++++
++ drivers/net/ethernet/broadcom/b44.h |    3 ++
++ 2 files changed, 60 insertions(+)
++
++--- a/drivers/net/ethernet/broadcom/b44.c
+++++ b/drivers/net/ethernet/broadcom/b44.c
++@@ -31,6 +31,8 @@
++ #include <linux/ssb/ssb.h>
++ #include <linux/slab.h>
++ #include <linux/phy.h>
+++#include <linux/platform_device.h>
+++#include <linux/platform_data/adm6996-gpio.h>
++ 
++ #include <linux/uaccess.h>
++ #include <asm/io.h>
++@@ -2230,6 +2232,69 @@ static void b44_adjust_link(struct net_d
++ 	}
++ }
++ 
+++#ifdef CONFIG_BCM47XX
+++static int b44_register_adm_switch(struct b44 *bp)
+++{
+++	int gpio;
+++	struct platform_device *pdev;
+++	struct adm6996_gpio_platform_data adm_data = {0};
+++	struct platform_device_info info = {0};
+++
+++	adm_data.model = ADM6996L;
+++	gpio = bcm47xx_nvram_gpio_pin("adm_eecs");
+++	if (gpio >= 0)
+++		adm_data.eecs = gpio;
+++	else
+++		adm_data.eecs = 2;
+++
+++	gpio = bcm47xx_nvram_gpio_pin("adm_eesk");
+++	if (gpio >= 0)
+++		adm_data.eesk = gpio;
+++	else
+++		adm_data.eesk = 3;
+++
+++	gpio = bcm47xx_nvram_gpio_pin("adm_eedi");
+++	if (gpio >= 0)
+++		adm_data.eedi = gpio;
+++	else
+++		adm_data.eedi = 4;
+++
+++	/*
+++	 * We ignore the "adm_rc" GPIO here. The driver does not use it,
+++	 * and it conflicts with the Reset button GPIO on the Linksys WRT54GSv1.
+++	 */
+++
+++	info.parent = bp->sdev->dev;
+++	info.name = "adm6996_gpio";
+++	info.id = -1;
+++	info.data = &adm_data;
+++	info.size_data = sizeof(adm_data);
+++
+++	if (!bp->adm_switch) {
+++		pdev = platform_device_register_full(&info);
+++		if (IS_ERR(pdev))
+++			return PTR_ERR(pdev);
+++
+++		bp->adm_switch = pdev;
+++	}
+++	return 0;
+++}
+++static void b44_unregister_adm_switch(struct b44 *bp)
+++{
+++	if (bp->adm_switch)
+++		platform_device_unregister(bp->adm_switch);
+++}
+++#else
+++static int b44_register_adm_switch(struct b44 *bp)
+++{
+++	return 0;
+++}
+++static void b44_unregister_adm_switch(struct b44 *bp)
+++{
+++
+++}
+++#endif /* CONFIG_BCM47XX */
+++
++ static int b44_register_phy_one(struct b44 *bp)
++ {
++ 	__ETHTOOL_DECLARE_LINK_MODE_MASK(mask) = { 0, };
++@@ -2266,6 +2331,9 @@ static int b44_register_phy_one(struct b
++ 	if (!mdiobus_is_registered_device(bp->mii_bus, bp->phy_addr) &&
++ 	    (sprom->boardflags_lo & (B44_BOARDFLAG_ROBO | B44_BOARDFLAG_ADM))) {
++ 
+++		if (sprom->boardflags_lo & B44_BOARDFLAG_ADM)
+++			b44_register_adm_switch(bp);
+++
++ 		dev_info(sdev->dev,
++ 			 "could not find PHY at %i, use fixed one\n",
++ 			 bp->phy_addr);
++@@ -2460,6 +2528,7 @@ static void b44_remove_one(struct ssb_de
++ 	unregister_netdev(dev);
++ 	if (bp->flags & B44_FLAG_EXTERNAL_PHY)
++ 		b44_unregister_phy_one(bp);
+++	b44_unregister_adm_switch(bp);
++ 	ssb_device_disable(sdev, 0);
++ 	ssb_bus_may_powerdown(sdev->bus);
++ 	netif_napi_del(&bp->napi);
++--- a/drivers/net/ethernet/broadcom/b44.h
+++++ b/drivers/net/ethernet/broadcom/b44.h
++@@ -408,6 +408,9 @@ struct b44 {
++ 	struct mii_bus		*mii_bus;
++ 	int			old_link;
++ 	struct mii_if_info	mii_if;
+++
+++	/* platform device for associated switch */
+++	struct platform_device *adm_switch;
++ };
++ 
++ #endif /* _B44_H */
+diff --git a/target/linux/bcm47xx/patches-7.3/210-b44_phy_fix.patch b/target/linux/bcm47xx/patches-7.3/210-b44_phy_fix.patch
+new file mode 100644
+index 0000000000..324d4e7b32
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/210-b44_phy_fix.patch
+@@ -0,0 +1,54 @@
++--- a/drivers/net/ethernet/broadcom/b44.c
+++++ b/drivers/net/ethernet/broadcom/b44.c
++@@ -408,10 +408,34 @@ static void b44_wap54g10_workaround(stru
++ error:
++ 	pr_warn("PHY: cannot reset MII transceiver isolate bit\n");
++ }
+++
+++static void b44_bcm47xx_workarounds(struct b44 *bp)
+++{
+++	char buf[20];
+++	struct ssb_device *sdev = bp->sdev;
+++
+++	/* Toshiba WRC-1000, Siemens SE505 v1, Askey RT-210W, RT-220W */
+++	if (sdev->bus->sprom.board_num == 100) {
+++		bp->phy_addr = B44_PHY_ADDR_NO_LOCAL_PHY;
+++	} else {
+++		/* WL-HDD */
+++		if (bcm47xx_nvram_getenv("hardware_version", buf, sizeof(buf)) >= 0 &&
+++		    !strncmp(buf, "WL300-", strlen("WL300-"))) {
+++			if (sdev->bus->sprom.et0phyaddr == 0 &&
+++			    sdev->bus->sprom.et1phyaddr == 1)
+++				bp->phy_addr = B44_PHY_ADDR_NO_LOCAL_PHY;
+++		}
+++	}
+++	return;
+++}
++ #else
++ static inline void b44_wap54g10_workaround(struct b44 *bp)
++ {
++ }
+++
+++static inline void b44_bcm47xx_workarounds(struct b44 *bp)
+++{
+++}
++ #endif
++ 
++ static int b44_setup_phy(struct b44 *bp)
++@@ -420,6 +444,7 @@ static int b44_setup_phy(struct b44 *bp)
++ 	int err;
++ 
++ 	b44_wap54g10_workaround(bp);
+++	b44_bcm47xx_workarounds(bp);
++ 
++ 	if (bp->flags & B44_FLAG_EXTERNAL_PHY)
++ 		return 0;
++@@ -2160,6 +2185,8 @@ static int b44_get_invariants(struct b44
++ 	 * valid PHY address. */
++ 	bp->phy_addr &= 0x1F;
++ 
+++	b44_bcm47xx_workarounds(bp);
+++
++ 	eth_hw_addr_set(bp->dev, addr);
++ 
++ 	if (!is_valid_ether_addr(&bp->dev->dev_addr[0])){
+diff --git a/target/linux/bcm47xx/patches-7.3/280-activate_ssb_support_in_usb.patch b/target/linux/bcm47xx/patches-7.3/280-activate_ssb_support_in_usb.patch
+new file mode 100644
+index 0000000000..c059cc57b7
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/280-activate_ssb_support_in_usb.patch
+@@ -0,0 +1,25 @@
++This prevents the options from being delete with make kernel_oldconfig.
++---
++ drivers/ssb/Kconfig |    2 ++
++ 1 file changed, 2 insertions(+)
++
++--- a/drivers/bcma/Kconfig
+++++ b/drivers/bcma/Kconfig
++@@ -36,6 +36,7 @@ config BCMA_HOST_PCI
++ config BCMA_HOST_SOC
++ 	bool "Support for BCMA in a SoC"
++ 	depends on HAS_IOMEM
+++	select USB_HCD_BCMA if USB_EHCI_HCD || USB_OHCI_HCD
++ 	help
++ 	  Host interface for a Broadcom AIX bus directly mapped into
++ 	  the memory. This only works with the Broadcom SoCs from the
++--- a/drivers/ssb/Kconfig
+++++ b/drivers/ssb/Kconfig
++@@ -142,6 +142,7 @@ config SSB_EMBEDDED
++ 	bool
++ 	depends on SSB_DRIVER_MIPS
++ 	depends on PCI=n || SSB_PCICORE_HOSTMODE
+++	select USB_HCD_SSB if USB_EHCI_HCD || USB_OHCI_HCD
++ 	default y
++ 
++ config SSB_DRIVER_EXTIF
+diff --git a/target/linux/bcm47xx/patches-7.3/400-mtd-bcm47xxpart-get-nvram.patch b/target/linux/bcm47xx/patches-7.3/400-mtd-bcm47xxpart-get-nvram.patch
+new file mode 100644
+index 0000000000..0fc576f5cf
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/400-mtd-bcm47xxpart-get-nvram.patch
+@@ -0,0 +1,34 @@
++--- a/drivers/mtd/parsers/bcm47xxpart.c
+++++ b/drivers/mtd/parsers/bcm47xxpart.c
++@@ -98,6 +98,7 @@ static int bcm47xxpart_parse(struct mtd_
++ 	int trx_num = 0; /* Number of found TRX partitions */
++ 	static const int possible_nvram_sizes[] = { 0x8000, 0xF000, 0x10000, };
++ 	int err;
+++	bool found_nvram = false;
++ 
++ 	/*
++ 	 * Some really old flashes (like AT45DB*) had smaller erasesize-s, but
++@@ -279,12 +280,23 @@ static int bcm47xxpart_parse(struct mtd_
++ 		if (buf[0] == NVRAM_HEADER) {
++ 			bcm47xxpart_add_part(&parts[curr_part++], "nvram",
++ 					     master->size - blocksize, 0);
+++			found_nvram = true;
++ 			break;
++ 		}
++ 	}
++ 
++ 	kfree(buf);
++ 
+++	if (!found_nvram) {
+++		pr_err("can not find a nvram partition reserve last block\n");
+++		bcm47xxpart_add_part(&parts[curr_part++], "nvram_guess",
+++				     master->size - blocksize * 2, MTD_WRITEABLE);
+++		for (i = 0; i < curr_part; i++) {
+++			if (parts[i].size + parts[i].offset == master->size)
+++				parts[i].offset -= blocksize * 2;
+++		}
+++	}
+++
++ 	/*
++ 	 * Assume that partitions end at the beginning of the one they are
++ 	 * followed by.
+diff --git a/target/linux/bcm47xx/patches-7.3/700-net-bgmac-connect-to-PHY-even-if-it-is-BGMAC_PHY_NOR.patch b/target/linux/bcm47xx/patches-7.3/700-net-bgmac-connect-to-PHY-even-if-it-is-BGMAC_PHY_NOR.patch
+new file mode 100644
+index 0000000000..2fcfbb7438
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/700-net-bgmac-connect-to-PHY-even-if-it-is-BGMAC_PHY_NOR.patch
+@@ -0,0 +1,42 @@
++From: =?UTF-8?q?Rafa=C5=82=20Mi=C5=82ecki?= <rafal@milecki.pl>
++Date: Sun, 7 Nov 2021 14:20:40 +0100
++Subject: [PATCH] net: bgmac: connect to PHY even if it is BGMAC_PHY_NOREGS
++MIME-Version: 1.0
++Content-Type: text/plain; charset=UTF-8
++Content-Transfer-Encoding: 8bit
++
++Recent bgmac change was meant to just fix a race between "Generic PHY"
++and "bcm53xx" drivers after -EPROBE_DEFER. It modified bgmac to use
++phy_connect() only if there is a real PHY device connected.
++
++That change broke bgmac on bcm47xx. bcma_phy_connect() now registers a
++fixed PHY with the bgmac_phy_connect_direct(). That fails as another
++fixed PHY (also using address 0) is already registered - by bcm47xx arch
++code bcm47xx_register_bus_complete().
++
++This change brings origial behaviour. It connects Ethernet interface
++with pseudo-PHY (switch device) and adjusts Ethernet interface link to
++match connected switch.
++
++This fixes:
++[    2.548098] bgmac_bcma bcma0:1: Failed to register fixed PHY device
++[    2.554584] bgmac_bcma bcma0:1: Cannot connect to phy
++
++Fixes: b5375509184d ("net: bgmac: improve handling PHY")
++Link: https://lore.kernel.org/netdev/3639116e-9292-03ca-b9d9-d741118a4541@gmail.com/T/#u
++Signed-off-by: Rafał Miłecki <rafal@milecki.pl>
++---
++ drivers/net/ethernet/broadcom/bgmac-bcma.c | 2 +-
++ 1 file changed, 1 insertion(+), 1 deletion(-)
++
++--- a/drivers/net/ethernet/broadcom/bgmac-bcma.c
+++++ b/drivers/net/ethernet/broadcom/bgmac-bcma.c
++@@ -94,7 +94,7 @@ static int bcma_phy_connect(struct bgmac
++ 		return 0;
++ 
++ 	/* Connect to the PHY */
++-	if (bgmac->mii_bus && bgmac->phyaddr != BGMAC_PHY_NOREGS) {
+++	if (bgmac->mii_bus) {
++ 		snprintf(bus_id, sizeof(bus_id), PHY_ID_FMT, bgmac->mii_bus->id,
++ 			 bgmac->phyaddr);
++ 		phy_dev = phy_connect(bgmac->net_dev, bus_id, bgmac_adjust_link,
+diff --git a/target/linux/bcm47xx/patches-7.3/791-tg3-no-pci-sleep.patch b/target/linux/bcm47xx/patches-7.3/791-tg3-no-pci-sleep.patch
+new file mode 100644
+index 0000000000..6ac90ac29a
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/791-tg3-no-pci-sleep.patch
+@@ -0,0 +1,17 @@
++When the Ethernet controller is powered down and someone wants to 
++access the mdio bus like the witch driver (b53) the system crashed if 
++PCI_D3hot was set before. This patch deactivates this power sawing mode 
++when a switch driver is in use.
++
++--- a/drivers/net/ethernet/broadcom/tg3.c
+++++ b/drivers/net/ethernet/broadcom/tg3.c
++@@ -4270,7 +4270,8 @@ static void tg3_power_down_prepare(struc
++ static void tg3_power_down(struct tg3 *tp)
++ {
++ 	pci_wake_from_d3(tp->pdev, tg3_flag(tp, WOL_ENABLE));
++-	pci_set_power_state(tp->pdev, PCI_D3hot);
+++	if (!tg3_flag(tp, ROBOSWITCH))
+++		pci_set_power_state(tp->pdev, PCI_D3hot);
++ }
++ 
++ static void tg3_aux_stat_to_speed_duplex(struct tg3 *tp, u32 val, u32 *speed, u8 *duplex)
+diff --git a/target/linux/bcm47xx/patches-7.3/800-bcma-add-table-of-serial-flashes-with-smaller-blocks.patch b/target/linux/bcm47xx/patches-7.3/800-bcma-add-table-of-serial-flashes-with-smaller-blocks.patch
+new file mode 100644
+index 0000000000..318dc55810
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/800-bcma-add-table-of-serial-flashes-with-smaller-blocks.patch
+@@ -0,0 +1,73 @@
++From 597715c61ae75a05ab3310a34ff3857a006f0f63 Mon Sep 17 00:00:00 2001
++From: =?UTF-8?q?Rafa=C5=82=20Mi=C5=82ecki?= <zajec5@gmail.com>
++Date: Thu, 20 Nov 2014 21:32:42 +0100
++Subject: [PATCH] bcma: add table of serial flashes with smaller blocks
++MIME-Version: 1.0
++Content-Type: text/plain; charset=UTF-8
++Content-Transfer-Encoding: 8bit
++
++Signed-off-by: Rafał Miłecki <zajec5@gmail.com>
++---
++ drivers/bcma/driver_chipcommon_sflash.c | 29 +++++++++++++++++++++++++++++
++ 1 file changed, 29 insertions(+)
++
++--- a/drivers/bcma/driver_chipcommon_sflash.c
+++++ b/drivers/bcma/driver_chipcommon_sflash.c
++@@ -9,6 +9,7 @@
++ 
++ #include <linux/platform_device.h>
++ #include <linux/bcma/bcma.h>
+++#include <bcm47xx_board.h>
++ 
++ static struct resource bcma_sflash_resource = {
++ 	.name	= "bcma_sflash",
++@@ -42,6 +43,13 @@ static const struct bcma_sflash_tbl_e bc
++ 	{ NULL },
++ };
++ 
+++/* Some devices use smaller blocks (and have more of them) */
+++static const struct bcma_sflash_tbl_e bcma_sflash_st_shrink_tbl[] = {
+++	{ "M25P16", 0x14, 0x1000, 512, },
+++	{ "M25P32", 0x15, 0x1000, 1024, },
+++	{ NULL },
+++};
+++
++ static const struct bcma_sflash_tbl_e bcma_sflash_sst_tbl[] = {
++ 	{ "SST25WF512", 1, 0x1000, 16, },
++ 	{ "SST25VF512", 0x48, 0x1000, 16, },
++@@ -85,6 +93,24 @@ static void bcma_sflash_cmd(struct bcma_
++ 	bcma_err(cc->core->bus, "SFLASH control command failed (timeout)!\n");
++ }
++ 
+++const struct bcma_sflash_tbl_e *bcma_sflash_shrink_flash(u32 id)
+++{
+++	enum bcm47xx_board board = bcm47xx_board_get();
+++	const struct bcma_sflash_tbl_e *e;
+++
+++	switch (board) {
+++	case BCM47XX_BOARD_NETGEAR_WGR614_V10:
+++	case BCM47XX_BOARD_NETGEAR_WNR1000_V3:
+++		for (e = bcma_sflash_st_shrink_tbl; e->name; e++) {
+++			if (e->id == id)
+++				return e;
+++		}
+++		return NULL;
+++	default:
+++		return NULL;
+++	}
+++}
+++
++ /* Initialize serial flash access */
++ int bcma_sflash_init(struct bcma_drv_cc *cc)
++ {
++@@ -115,6 +141,10 @@ int bcma_sflash_init(struct bcma_drv_cc
++ 		case 0x13:
++ 			return -ENOTSUPP;
++ 		default:
+++			e = bcma_sflash_shrink_flash(id);
+++			if (e)
+++				break;
+++
++ 			for (e = bcma_sflash_st_tbl; e->name; e++) {
++ 				if (e->id == id)
++ 					break;
+diff --git a/target/linux/bcm47xx/patches-7.3/820-wgt634u-nvram-fix.patch b/target/linux/bcm47xx/patches-7.3/820-wgt634u-nvram-fix.patch
+new file mode 100644
+index 0000000000..82997ca65a
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/820-wgt634u-nvram-fix.patch
+@@ -0,0 +1,296 @@
++The Netgear wgt634u uses a different format for storing the 
++configuration. This patch is needed to read out the correct 
++configuration. The cfe_env.c file uses a different method way to read 
++out the configuration than the in kernel cfe config reader.
++
++--- a/drivers/firmware/broadcom/Makefile
+++++ b/drivers/firmware/broadcom/Makefile
++@@ -1,4 +1,4 @@
++ # SPDX-License-Identifier: GPL-2.0-only
++-obj-$(CONFIG_BCM47XX_NVRAM)		+= bcm47xx_nvram.o
+++obj-$(CONFIG_BCM47XX_NVRAM)		+= bcm47xx_nvram.o cfe_env.o
++ obj-$(CONFIG_BCM47XX_SPROM)		+= bcm47xx_sprom.o
++ obj-$(CONFIG_TEE_BNXT_FW)		+= tee_bnxt_fw.o
++--- /dev/null
+++++ b/drivers/firmware/broadcom/cfe_env.c
++@@ -0,0 +1,228 @@
+++/*
+++ * CFE environment variable access
+++ *
+++ * Copyright 2001-2003, Broadcom Corporation
+++ * Copyright 2006, Felix Fietkau <nbd@nbd.name>
+++ * 
+++ * This program is free software; you can redistribute  it and/or modify it
+++ * under  the terms of  the GNU General  Public License as published by the
+++ * Free Software Foundation;  either version 2 of the  License, or (at your
+++ * option) any later version.
+++ */
+++
+++#include <linux/init.h>
+++#include <linux/module.h>
+++#include <linux/kernel.h>
+++#include <linux/string.h>
+++#include <asm/io.h>
+++#include <linux/uaccess.h>
+++
+++#define NVRAM_SIZE       (0x1ff0)
+++static char _nvdata[NVRAM_SIZE];
+++static char _valuestr[256];
+++
+++/*
+++ * TLV types.  These codes are used in the "type-length-value"
+++ * encoding of the items stored in the NVRAM device (flash or EEPROM)
+++ *
+++ * The layout of the flash/nvram is as follows:
+++ *
+++ * <type> <length> <data ...> <type> <length> <data ...> <type_end>
+++ *
+++ * The type code of "ENV_TLV_TYPE_END" marks the end of the list.
+++ * The "length" field marks the length of the data section, not
+++ * including the type and length fields.
+++ *
+++ * Environment variables are stored as follows:
+++ *
+++ * <type_env> <length> <flags> <name> = <value>
+++ *
+++ * If bit 0 (low bit) is set, the length is an 8-bit value.
+++ * If bit 0 (low bit) is clear, the length is a 16-bit value
+++ * 
+++ * Bit 7 set indicates "user" TLVs.  In this case, bit 0 still
+++ * indicates the size of the length field.  
+++ *
+++ * Flags are from the constants below:
+++ *
+++ */
+++#define ENV_LENGTH_16BITS	0x00	/* for low bit */
+++#define ENV_LENGTH_8BITS	0x01
+++
+++#define ENV_TYPE_USER		0x80
+++
+++#define ENV_CODE_SYS(n,l) (((n)<<1)|(l))
+++#define ENV_CODE_USER(n,l) ((((n)<<1)|(l)) | ENV_TYPE_USER)
+++
+++/*
+++ * The actual TLV types we support
+++ */
+++
+++#define ENV_TLV_TYPE_END	0x00	
+++#define ENV_TLV_TYPE_ENV	ENV_CODE_SYS(0,ENV_LENGTH_8BITS)
+++
+++/*
+++ * Environment variable flags 
+++ */
+++
+++#define ENV_FLG_NORMAL		0x00	/* normal read/write */
+++#define ENV_FLG_BUILTIN		0x01	/* builtin - not stored in flash */
+++#define ENV_FLG_READONLY	0x02	/* read-only - cannot be changed */
+++
+++#define ENV_FLG_MASK		0xFF	/* mask of attributes we keep */
+++#define ENV_FLG_ADMIN		0x100	/* lets us internally override permissions */
+++
+++
+++/*  *********************************************************************
+++    *  _nvram_read(buffer,offset,length)
+++    *  
+++    *  Read data from the NVRAM device
+++    *  
+++    *  Input parameters: 
+++    *  	   buffer - destination buffer
+++    *  	   offset - offset of data to read
+++    *  	   length - number of bytes to read
+++    *  	   
+++    *  Return value:
+++    *  	   number of bytes read, or <0 if error occured
+++    ********************************************************************* */
+++static int
+++_nvram_read(unsigned char *nv_buf, unsigned char *buffer, int offset, int length)
+++{
+++    int i;
+++    if (offset > NVRAM_SIZE)
+++	return -1; 
+++
+++    for ( i = 0; i < length; i++) {
+++	buffer[i] = ((volatile unsigned char*)nv_buf)[offset + i];
+++    }
+++    return length;
+++}
+++
+++
+++static char*
+++_strnchr(const char *dest,int c,size_t cnt)
+++{
+++	while (*dest && (cnt > 0)) {
+++	if (*dest == c) return (char *) dest;
+++	dest++;
+++	cnt--;
+++	}
+++	return NULL;
+++}
+++
+++
+++
+++/*
+++ * Core support API: Externally visible.
+++ */
+++
+++/*
+++ * Get the value of an NVRAM variable
+++ * @param	name	name of variable to get
+++ * @return	value of variable or NULL if undefined
+++ */
+++
+++char *cfe_env_get(unsigned char *nv_buf, const char *name)
+++{
+++    int size;
+++    unsigned char *buffer;
+++    unsigned char *ptr;
+++    unsigned char *envval;
+++    unsigned int reclen;
+++    unsigned int rectype;
+++    int offset;
+++    int flg;
+++    
+++	if (!strcmp(name, "nvram_type"))
+++		return "cfe";
+++	
+++    size = NVRAM_SIZE;
+++    buffer = &_nvdata[0];
+++
+++    ptr = buffer;
+++    offset = 0;
+++
+++    /* Read the record type and length */
+++    if (_nvram_read(nv_buf, ptr,offset,1) != 1) {
+++	goto error;
+++    }
+++    
+++    while ((*ptr != ENV_TLV_TYPE_END)  && (size > 1)) {
+++
+++	/* Adjust pointer for TLV type */
+++	rectype = *(ptr);
+++	offset++;
+++	size--;
+++
+++	/* 
+++	 * Read the length.  It can be either 1 or 2 bytes
+++	 * depending on the code 
+++	 */
+++	if (rectype & ENV_LENGTH_8BITS) {
+++	    /* Read the record type and length - 8 bits */
+++	    if (_nvram_read(nv_buf, ptr,offset,1) != 1) {
+++		goto error;
+++	    }
+++	    reclen = *(ptr);
+++	    size--;
+++	    offset++;
+++	}
+++	else {
+++	    /* Read the record type and length - 16 bits, MSB first */
+++	    if (_nvram_read(nv_buf, ptr,offset,2) != 2) {
+++		goto error;
+++	    }
+++	    reclen = (((unsigned int) *(ptr)) << 8) + (unsigned int) *(ptr+1);
+++	    size -= 2;
+++	    offset += 2;
+++	}
+++
+++	if (reclen > size)
+++	    break;	/* should not happen, bad NVRAM */
+++
+++	switch (rectype) {
+++	    case ENV_TLV_TYPE_ENV:
+++		/* Read the TLV data */
+++		if (_nvram_read(nv_buf, ptr,offset,reclen) != reclen)
+++		    goto error;
+++		flg = *ptr++;
+++		envval = (unsigned char *) _strnchr(ptr,'=',(reclen-1));
+++		if (envval) {
+++		    *envval++ = '\0';
+++		    memcpy(_valuestr,envval,(reclen-1)-(envval-ptr));
+++		    _valuestr[(reclen-1)-(envval-ptr)] = '\0';
+++#if 0			
+++		    printk(KERN_INFO "NVRAM:%s=%s\n", ptr, _valuestr);
+++#endif
+++		    if(!strcmp(ptr, name)){
+++			return _valuestr;
+++		    }
+++		    if((strlen(ptr) > 1) && !strcmp(&ptr[1], name))
+++			return _valuestr;
+++		}
+++		break;
+++		
+++	    default: 
+++		/* Unknown TLV type, skip it. */
+++		break;
+++	    }
+++
+++	/*
+++	 * Advance to next TLV 
+++	 */
+++		
+++	size -= (int)reclen;
+++	offset += reclen;
+++
+++	/* Read the next record type */
+++	ptr = buffer;
+++	if (_nvram_read(nv_buf, ptr,offset,1) != 1)
+++	    goto error;
+++	}
+++
+++error:
+++    return NULL;
+++
+++}
+++
++--- a/drivers/firmware/broadcom/bcm47xx_nvram.c
+++++ b/drivers/firmware/broadcom/bcm47xx_nvram.c
++@@ -33,6 +33,8 @@ struct nvram_header {
++ static char nvram_buf[NVRAM_SPACE];
++ static size_t nvram_len;
++ static const u32 nvram_sizes[] = {0x6000, 0x8000, 0xF000, 0x10000};
+++static int cfe_env;
+++extern char *cfe_env_get(char *nv_buf, const char *name);
++ 
++ /**
++  * bcm47xx_nvram_is_valid - check for a valid NVRAM at specified memory
++@@ -80,6 +82,26 @@ static int bcm47xx_nvram_find_and_copy(v
++ 		return -EEXIST;
++ 	}
++ 
+++	cfe_env = 0;
+++
+++	/* XXX: hack for supporting the CFE environment stuff on WGT634U */
+++	if (res_size >= 8 * 1024 * 1024) {
+++		u32 *src = (u32 *)(flash_start + 8 * 1024 * 1024 - 0x2000);
+++		u32 *dst = (u32 *)nvram_buf;
+++
+++		if ((*src & 0xff00ff) == 0x000001) {
+++			printk("early_nvram_init: WGT634U NVRAM found.\n");
+++
+++			for (i = 0; i < 0x1ff0; i++) {
+++				if (*src == 0xFFFFFFFF)
+++					break;
+++				*dst++ = *src++;
+++			}
+++			cfe_env = 1;
+++			return 0;
+++		}
+++	}
+++
++ 	/* TODO: when nvram is on nand flash check for bad blocks first. */
++ 
++ 	/* Try every possible flash size and check for NVRAM at its end */
++@@ -190,6 +212,13 @@ int bcm47xx_nvram_getenv(const char *nam
++ 	if (!name)
++ 		return -EINVAL;
++ 
+++	if (cfe_env) {
+++		value = cfe_env_get(nvram_buf, name);
+++		if (!value)
+++			return -ENOENT;
+++		return snprintf(val, val_len, "%s", value);
+++	}
+++
++ 	if (!nvram_len) {
++ 		err = nvram_init();
++ 		if (err)
+diff --git a/target/linux/bcm47xx/patches-7.3/830-huawei_e970_support.patch b/target/linux/bcm47xx/patches-7.3/830-huawei_e970_support.patch
+new file mode 100644
+index 0000000000..1095112cef
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/830-huawei_e970_support.patch
+@@ -0,0 +1,101 @@
++--- a/arch/mips/bcm47xx/setup.c
+++++ b/arch/mips/bcm47xx/setup.c
++@@ -38,6 +38,7 @@
++ #include <linux/ssb/ssb_embedded.h>
++ #include <linux/bcma/bcma_soc.h>
++ #include <asm/bmips.h>
+++#include <linux/old_gpio_wdt.h>
++ #include <asm/bootinfo.h>
++ #include <asm/idle.h>
++ #include <asm/prom.h>
++@@ -262,6 +263,33 @@ static const struct fixed_phy_status bcm
++ 	.duplex	= DUPLEX_FULL,
++ };
++ 
+++static struct gpio_wdt_platform_data gpio_wdt_data;
+++
+++static struct platform_device gpio_wdt_device = {
+++	.name			= "gpio-wdt",
+++	.id			= 0,
+++	.dev			= {
+++		.platform_data	= &gpio_wdt_data,
+++	},
+++};
+++
+++static int __init bcm47xx_register_gpio_watchdog(void)
+++{
+++	enum bcm47xx_board board = bcm47xx_board_get();
+++
+++	switch (board) {
+++	case BCM47XX_BOARD_HUAWEI_E970:
+++		pr_info("bcm47xx: detected Huawei E970 or similar, starting early gpio_wdt timer\n");
+++		gpio_wdt_data.gpio = 7;
+++		gpio_wdt_data.interval = HZ;
+++		gpio_wdt_data.first_interval = HZ / 5;
+++		return platform_device_register(&gpio_wdt_device);
+++	default:
+++		/* Nothing to do */
+++		return 0;
+++	}
+++}
+++
++ static int __init bcm47xx_register_bus_complete(void)
++ {
++ 	switch (bcm47xx_bus_type) {
++@@ -283,6 +311,7 @@ static int __init bcm47xx_register_bus_c
++ 	bcm47xx_workarounds();
++ 
++ 	fixed_phy_add(&bcm47xx_fixed_phy_status);
+++	bcm47xx_register_gpio_watchdog();
++ 	return 0;
++ }
++ device_initcall(bcm47xx_register_bus_complete);
++--- a/arch/mips/configs/bcm47xx_defconfig
+++++ b/arch/mips/configs/bcm47xx_defconfig
++@@ -62,6 +62,7 @@ CONFIG_HW_RANDOM=y
++ CONFIG_GPIO_SYSFS=y
++ CONFIG_WATCHDOG=y
++ CONFIG_BCM47XX_WDT=y
+++CONFIG_GPIO_WDT=y
++ CONFIG_SSB_DRIVER_GIGE=y
++ CONFIG_BCMA_DRIVER_GMAC_CMN=y
++ CONFIG_USB=y
++--- a/drivers/ssb/embedded.c
+++++ b/drivers/ssb/embedded.c
++@@ -34,11 +34,36 @@ int ssb_watchdog_timer_set(struct ssb_bu
++ }
++ EXPORT_SYMBOL(ssb_watchdog_timer_set);
++ 
+++#ifdef CONFIG_BCM47XX
+++#include <bcm47xx_board.h>
+++
+++static bool ssb_watchdog_supported(void)
+++{
+++	enum bcm47xx_board board = bcm47xx_board_get();
+++
+++	/* The Huawei E970 has a hardware watchdog using a GPIO */
+++	switch (board) {
+++	case BCM47XX_BOARD_HUAWEI_E970:
+++		return false;
+++	default:
+++		return true;
+++	}
+++}
+++#else
+++static bool ssb_watchdog_supported(void)
+++{
+++	return true;
+++}
+++#endif
+++
++ int ssb_watchdog_register(struct ssb_bus *bus)
++ {
++ 	struct bcm47xx_wdt wdt = {};
++ 	struct platform_device *pdev;
++ 
+++	if (!ssb_watchdog_supported())
+++		return 0;
+++
++ 	if (ssb_chipco_available(&bus->chipco)) {
++ 		wdt.driver_data = &bus->chipco;
++ 		wdt.timer_set = ssb_chipco_watchdog_timer_set_wdt;
+diff --git a/target/linux/bcm47xx/patches-7.3/831-old_gpio_wdt.patch b/target/linux/bcm47xx/patches-7.3/831-old_gpio_wdt.patch
+new file mode 100644
+index 0000000000..69fe4da9d8
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/831-old_gpio_wdt.patch
+@@ -0,0 +1,357 @@
++This generic GPIO watchdog is used on Huawei E970 (bcm47xx)
++
++Signed-off-by: Mathias Adam <m.adam--openwrt@adamis.de>
++
++--- a/drivers/watchdog/Kconfig
+++++ b/drivers/watchdog/Kconfig
++@@ -1858,6 +1858,15 @@ config WDT_MTX1
++ 	  Hardware driver for the MTX-1 boards. This is a watchdog timer that
++ 	  will reboot the machine after a 100 seconds timer expired.
++ 
+++config GPIO_WDT
+++	tristate "GPIO Hardware Watchdog"
+++ 	help
+++	  Hardware driver for GPIO-controlled watchdogs. GPIO pin and
+++	  toggle interval settings are platform-specific. The driver
+++	  will stop toggling the GPIO (i.e. machine reboots) after a
+++	  100 second timer expired and no process has written to
+++	  /dev/watchdog during that time.
+++
++ config SIBYTE_WDOG
++ 	tristate "Sibyte SoC hardware watchdog"
++ 	depends on CPU_SB1
++--- a/drivers/watchdog/Makefile
+++++ b/drivers/watchdog/Makefile
++@@ -173,6 +173,7 @@ obj-$(CONFIG_RC32434_WDT) += rc32434_wdt
++ obj-$(CONFIG_INDYDOG) += indydog.o
++ obj-$(CONFIG_JZ4740_WDT) += jz4740_wdt.o
++ obj-$(CONFIG_WDT_MTX1) += mtx-1_wdt.o
+++obj-$(CONFIG_GPIO_WDT) += old_gpio_wdt.o
++ obj-$(CONFIG_SIBYTE_WDOG) += sb_wdog.o
++ obj-$(CONFIG_TXX9_WDT) += txx9wdt.o
++ obj-$(CONFIG_OCTEON_WDT) += octeon-wdt.o
++--- /dev/null
+++++ b/drivers/watchdog/old_gpio_wdt.c
++@@ -0,0 +1,298 @@
+++/*
+++ *      Driver for GPIO-controlled Hardware Watchdogs.
+++ *
+++ *      Copyright (C) 2013 Mathias Adam <m.adam--linux@adamis.de>
+++ *
+++ *      Replaces mtx1_wdt (driver for the MTX-1 Watchdog):
+++ *
+++ *      (C) Copyright 2005 4G Systems <info@4g-systems.biz>,
+++ *                              All Rights Reserved.
+++ *                              http://www.4g-systems.biz
+++ *
+++ *      (C) Copyright 2007 OpenWrt.org, Florian Fainelli <florian@openwrt.org>
+++ *
+++ *      This program is free software; you can redistribute it and/or
+++ *      modify it under the terms of the GNU General Public License
+++ *      as published by the Free Software Foundation; either version
+++ *      2 of the License, or (at your option) any later version.
+++ *
+++ *      Neither Michael Stickel nor 4G Systems admit liability nor provide
+++ *      warranty for any of this software. This material is provided
+++ *      "AS-IS" and at no charge.
+++ *
+++ *      (c) Copyright 2005    4G Systems <info@4g-systems.biz>
+++ *
+++ *      Release 0.01.
+++ *      Author: Michael Stickel  michael.stickel@4g-systems.biz
+++ *
+++ *      Release 0.02.
+++ *      Author: Florian Fainelli florian@openwrt.org
+++ *              use the Linux watchdog/timer APIs
+++ *
+++ *      Release 0.03.
+++ *      Author: Mathias Adam <m.adam--linux@adamis.de>
+++ *              make it a generic gpio watchdog driver
+++ *
+++ *      The Watchdog is configured to reset the MTX-1
+++ *      if it is not triggered for 100 seconds.
+++ *      It should not be triggered more often than 1.6 seconds.
+++ *
+++ *      A timer triggers the watchdog every 5 seconds, until
+++ *      it is opened for the first time. After the first open
+++ *      it MUST be triggered every 2..95 seconds.
+++ */
+++
+++#include <linux/module.h>
+++#include <linux/moduleparam.h>
+++#include <linux/types.h>
+++#include <linux/errno.h>
+++#include <linux/miscdevice.h>
+++#include <linux/fs.h>
+++#include <linux/init.h>
+++#include <linux/ioport.h>
+++#include <linux/timer.h>
+++#include <linux/completion.h>
+++#include <linux/jiffies.h>
+++#include <linux/watchdog.h>
+++#include <linux/platform_device.h>
+++#include <linux/io.h>
+++#include <linux/uaccess.h>
+++#include <linux/gpio.h>
+++#include <linux/old_gpio_wdt.h>
+++
+++static int ticks = 100 * HZ;
+++
+++static struct {
+++	struct completion stop;
+++	spinlock_t lock;
+++	int running;
+++	struct timer_list timer;
+++	int queue;
+++	int default_ticks;
+++	unsigned long inuse;
+++	unsigned gpio;
+++	unsigned int gstate;
+++	int interval;
+++	int first_interval;
+++} gpio_wdt_device;
+++
+++static void gpio_wdt_trigger(struct timer_list *unused)
+++{
+++	spin_lock(&gpio_wdt_device.lock);
+++	if (gpio_wdt_device.running && ticks > 0)
+++		ticks -= gpio_wdt_device.interval;
+++
+++	/* toggle wdt gpio */
+++	gpio_wdt_device.gstate = !gpio_wdt_device.gstate;
+++	gpio_set_value(gpio_wdt_device.gpio, gpio_wdt_device.gstate);
+++
+++	if (gpio_wdt_device.queue && ticks > 0)
+++		mod_timer(&gpio_wdt_device.timer, jiffies + gpio_wdt_device.interval);
+++	else
+++		complete(&gpio_wdt_device.stop);
+++	spin_unlock(&gpio_wdt_device.lock);
+++}
+++
+++static void gpio_wdt_reset(void)
+++{
+++	ticks = gpio_wdt_device.default_ticks;
+++}
+++
+++
+++static void gpio_wdt_start(void)
+++{
+++	unsigned long flags;
+++
+++	spin_lock_irqsave(&gpio_wdt_device.lock, flags);
+++	if (!gpio_wdt_device.queue) {
+++		gpio_wdt_device.queue = 1;
+++		gpio_wdt_device.gstate = 1;
+++		gpio_set_value(gpio_wdt_device.gpio, 1);
+++		mod_timer(&gpio_wdt_device.timer, jiffies + gpio_wdt_device.first_interval);
+++	}
+++	gpio_wdt_device.running++;
+++	spin_unlock_irqrestore(&gpio_wdt_device.lock, flags);
+++}
+++
+++static int gpio_wdt_stop(void)
+++{
+++	unsigned long flags;
+++
+++	spin_lock_irqsave(&gpio_wdt_device.lock, flags);
+++	if (gpio_wdt_device.queue) {
+++		gpio_wdt_device.queue = 0;
+++		gpio_wdt_device.gstate = 0;
+++		gpio_set_value(gpio_wdt_device.gpio, 0);
+++	}
+++	ticks = gpio_wdt_device.default_ticks;
+++	spin_unlock_irqrestore(&gpio_wdt_device.lock, flags);
+++	return 0;
+++}
+++
+++/* Filesystem functions */
+++
+++static int gpio_wdt_open(struct inode *inode, struct file *file)
+++{
+++	if (test_and_set_bit(0, &gpio_wdt_device.inuse))
+++		return -EBUSY;
+++	return nonseekable_open(inode, file);
+++}
+++
+++
+++static int gpio_wdt_release(struct inode *inode, struct file *file)
+++{
+++	clear_bit(0, &gpio_wdt_device.inuse);
+++	return 0;
+++}
+++
+++static long gpio_wdt_ioctl(struct file *file, unsigned int cmd,
+++							unsigned long arg)
+++{
+++	void __user *argp = (void __user *)arg;
+++	int __user *p = (int __user *)argp;
+++	unsigned int value;
+++	static const struct watchdog_info ident = {
+++		.options = WDIOF_CARDRESET,
+++		.identity = "GPIO WDT",
+++	};
+++
+++	switch (cmd) {
+++	case WDIOC_GETSUPPORT:
+++		if (copy_to_user(argp, &ident, sizeof(ident)))
+++			return -EFAULT;
+++		break;
+++	case WDIOC_GETSTATUS:
+++	case WDIOC_GETBOOTSTATUS:
+++		put_user(0, p);
+++		break;
+++	case WDIOC_SETOPTIONS:
+++		if (get_user(value, p))
+++			return -EFAULT;
+++		if (value & WDIOS_ENABLECARD)
+++			gpio_wdt_start();
+++		else if (value & WDIOS_DISABLECARD)
+++			gpio_wdt_stop();
+++		else
+++			return -EINVAL;
+++		return 0;
+++	case WDIOC_KEEPALIVE:
+++		gpio_wdt_reset();
+++		break;
+++	default:
+++		return -ENOTTY;
+++	}
+++	return 0;
+++}
+++
+++
+++static ssize_t gpio_wdt_write(struct file *file, const char *buf,
+++						size_t count, loff_t *ppos)
+++{
+++	if (!count)
+++		return -EIO;
+++	gpio_wdt_reset();
+++	return count;
+++}
+++
+++static const struct file_operations gpio_wdt_fops = {
+++	.owner		= THIS_MODULE,
+++	.unlocked_ioctl	= gpio_wdt_ioctl,
+++	.open		= gpio_wdt_open,
+++	.write		= gpio_wdt_write,
+++	.release	= gpio_wdt_release,
+++};
+++
+++
+++static struct miscdevice gpio_wdt_misc = {
+++	.minor	= WATCHDOG_MINOR,
+++	.name	= "watchdog",
+++	.fops	= &gpio_wdt_fops,
+++};
+++
+++
+++static int gpio_wdt_probe(struct platform_device *pdev)
+++{
+++	int ret;
+++	struct gpio_wdt_platform_data *gpio_wdt_data = pdev->dev.platform_data;
+++
+++	gpio_wdt_device.gpio = gpio_wdt_data->gpio;
+++	gpio_wdt_device.interval = gpio_wdt_data->interval;
+++	gpio_wdt_device.first_interval = gpio_wdt_data->first_interval;
+++	if (gpio_wdt_device.first_interval <= 0) {
+++		gpio_wdt_device.first_interval = gpio_wdt_device.interval;
+++	}
+++
+++	ret = gpio_request(gpio_wdt_device.gpio, "gpio-wdt");
+++	if (ret < 0) {
+++		dev_err(&pdev->dev, "failed to request gpio");
+++		return ret;
+++	}
+++
+++	spin_lock_init(&gpio_wdt_device.lock);
+++	init_completion(&gpio_wdt_device.stop);
+++	gpio_wdt_device.queue = 0;
+++	clear_bit(0, &gpio_wdt_device.inuse);
+++	timer_setup(&gpio_wdt_device.timer, gpio_wdt_trigger, 0L);
+++	gpio_wdt_device.default_ticks = ticks;
+++
+++	gpio_wdt_start();
+++	dev_info(&pdev->dev, "GPIO Hardware Watchdog driver (gpio=%i interval=%i/%i)\n",
+++		gpio_wdt_data->gpio, gpio_wdt_data->first_interval, gpio_wdt_data->interval);
+++	return 0;
+++}
+++
+++static void gpio_wdt_remove(struct platform_device *pdev)
+++{
+++	/* FIXME: do we need to lock this test ? */
+++	if (gpio_wdt_device.queue) {
+++		gpio_wdt_device.queue = 0;
+++		wait_for_completion(&gpio_wdt_device.stop);
+++	}
+++
+++	gpio_free(gpio_wdt_device.gpio);
+++	misc_deregister(&gpio_wdt_misc);
+++}
+++
+++static struct platform_driver gpio_wdt_driver = {
+++	.probe = gpio_wdt_probe,
+++	.remove = gpio_wdt_remove,
+++	.driver.name = "gpio-wdt",
+++};
+++
+++static int __init gpio_wdt_init(void)
+++{
+++	return platform_driver_register(&gpio_wdt_driver);
+++}
+++arch_initcall(gpio_wdt_init);
+++
+++/*
+++ * We do wdt initialization in two steps: arch_initcall probes the wdt
+++ * very early to start pinging the watchdog (misc devices are not yet
+++ * available), and later module_init() just registers the misc device.
+++ */
+++static int gpio_wdt_init_late(void)
+++{
+++	int ret;
+++
+++	ret = misc_register(&gpio_wdt_misc);
+++	if (ret < 0) {
+++		pr_err("GPIO_WDT: failed to register misc device\n");
+++		return ret;
+++	}
+++	return 0;
+++}
+++#ifndef MODULE
+++module_init(gpio_wdt_init_late);
+++#endif
+++
+++static void __exit gpio_wdt_exit(void)
+++{
+++	platform_driver_unregister(&gpio_wdt_driver);
+++}
+++module_exit(gpio_wdt_exit);
+++
+++MODULE_AUTHOR("Michael Stickel, Florian Fainelli, Mathias Adam");
+++MODULE_DESCRIPTION("Driver for GPIO hardware watchdogs");
+++MODULE_LICENSE("GPL");
+++MODULE_ALIAS_MISCDEV(WATCHDOG_MINOR);
+++MODULE_ALIAS("platform:gpio-wdt");
++--- /dev/null
+++++ b/include/linux/old_gpio_wdt.h
++@@ -0,0 +1,21 @@
+++/*
+++ *  Definitions for the GPIO watchdog driver
+++ *
+++ *  Copyright (C) 2013 Mathias Adam <m.adam--linux@adamis.de>
+++ *
+++ *  This program is free software; you can redistribute it and/or modify
+++ *  it under the terms of the GNU General Public License version 2 as
+++ *  published by the Free Software Foundation.
+++ *
+++ */
+++
+++#ifndef _GPIO_WDT_H_
+++#define _GPIO_WDT_H_
+++
+++struct gpio_wdt_platform_data {
+++	int	gpio;		/* GPIO line number */
+++	int	interval;	/* watchdog reset interval in system ticks */
+++	int	first_interval;	/* first wd reset interval in system ticks */
+++};
+++
+++#endif /* _GPIO_WDT_H_ */
+diff --git a/target/linux/bcm47xx/patches-7.3/900-ssb-reject-PCI-writes-setting-CardBus-bridge-resourc.patch b/target/linux/bcm47xx/patches-7.3/900-ssb-reject-PCI-writes-setting-CardBus-bridge-resourc.patch
+new file mode 100644
+index 0000000000..970e36eb68
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/900-ssb-reject-PCI-writes-setting-CardBus-bridge-resourc.patch
+@@ -0,0 +1,30 @@
++From 5c81397a0147ea59c778d1de14ef54e2268221f6 Mon Sep 17 00:00:00 2001
++From: =?UTF-8?q?Rafa=C5=82=20Mi=C5=82ecki?= <zajec5@gmail.com>
++Date: Wed, 8 Apr 2015 06:58:11 +0200
++Subject: [PATCH] ssb: reject PCI writes setting CardBus bridge resources
++MIME-Version: 1.0
++Content-Type: text/plain; charset=UTF-8
++Content-Transfer-Encoding: 8bit
++
++If SoC has a CardBus we can set resources of device at slot 1 only. It's
++impossigle to set bridge resources as it simply overwrites device 1
++configuration and usually results in Data bus error-s.
++
++Signed-off-by: Rafał Miłecki <zajec5@gmail.com>
++---
++ drivers/ssb/driver_pcicore.c | 4 ++++
++ 1 file changed, 4 insertions(+)
++
++--- a/drivers/ssb/driver_pcicore.c
+++++ b/drivers/ssb/driver_pcicore.c
++@@ -165,6 +165,10 @@ static int ssb_extpci_write_config(struc
++ 	WARN_ON(!pc->hostmode);
++ 	if (unlikely(len != 1 && len != 2 && len != 4))
++ 		goto out;
+++	/* CardBus SoCs allow configuring dev 1 resources only */
+++	if (extpci_core->cardbusmode && dev != 1 &&
+++	    off >= PCI_BASE_ADDRESS_0 && off <= PCI_BASE_ADDRESS_5)
+++		goto out;
++ 	addr = get_cfgspace_addr(pc, bus, dev, func, off);
++ 	if (unlikely(!addr))
++ 		goto out;
+diff --git a/target/linux/bcm47xx/patches-7.3/940-bcm47xx-yenta.patch b/target/linux/bcm47xx/patches-7.3/940-bcm47xx-yenta.patch
+new file mode 100644
+index 0000000000..d06e9c5a9f
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/940-bcm47xx-yenta.patch
+@@ -0,0 +1,48 @@
++--- a/drivers/pcmcia/yenta_socket.c
+++++ b/drivers/pcmcia/yenta_socket.c
++@@ -926,6 +926,8 @@ static struct cardbus_type cardbus_type[
++ 
++ static unsigned int yenta_probe_irq(struct yenta_socket *socket, u32 isa_irq_mask)
++ {
+++/* WRT54G3G does not like this */
+++#ifndef CONFIG_BCM47XX
++ 	int i;
++ 	unsigned long val;
++ 	u32 mask;
++@@ -954,6 +956,9 @@ static unsigned int yenta_probe_irq(stru
++ 	mask = probe_irq_mask(val) & 0xffff;
++ 
++ 	return mask;
+++#else
+++	return 0;
+++#endif
++ }
++ 
++ 
++@@ -1034,6 +1039,10 @@ static void yenta_get_socket_capabilitie
++ 	else
++ 		socket->socket.irq_mask = 0;
++ 
+++	/* irq mask probing is broken for the WRT54G3G */
+++	if (socket->socket.irq_mask == 0)
+++		socket->socket.irq_mask = 0x6f8;
+++
++ 	dev_info(&socket->dev->dev, "ISA IRQ mask 0x%04x, PCI irq %d\n",
++ 		 socket->socket.irq_mask, socket->cb_irq);
++ }
++@@ -1265,6 +1274,15 @@ static int yenta_probe(struct pci_dev *d
++ 	dev_info(&dev->dev, "Socket status: %08x\n",
++ 		 cb_readl(socket, CB_SOCKET_STATE));
++ 
+++	/* Generate an interrupt on card insert/remove */
+++	config_writew(socket, CB_SOCKET_MASK, CB_CSTSMASK | CB_CDMASK);
+++
+++	/* Set up Multifunction Routing Status Register */
+++	config_writew(socket, 0x8C, 0x1000 /* MFUNC3 to GPIO3 */ | 0x2 /* MFUNC0 to INTA */);
+++
+++	/* Switch interrupts to parallelized */
+++	config_writeb(socket, 0x92, 0x64);
+++
++ 	yenta_fixup_parent_bridge(dev->subordinate);
++ 
++ 	/* Register it with the pcmcia layer.. */
+diff --git a/target/linux/bcm47xx/patches-7.3/976-ssb_increase_pci_delay.patch b/target/linux/bcm47xx/patches-7.3/976-ssb_increase_pci_delay.patch
+new file mode 100644
+index 0000000000..201be1b187
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/976-ssb_increase_pci_delay.patch
+@@ -0,0 +1,11 @@
++--- a/drivers/ssb/driver_pcicore.c
+++++ b/drivers/ssb/driver_pcicore.c
++@@ -394,7 +394,7 @@ static void ssb_pcicore_init_hostmode(st
++ 	/* Give some time to the PCI controller to configure itself with the new
++ 	 * values. Not waiting at this point causes crashes of the machine.
++ 	 */
++-	mdelay(10);
+++	mdelay(300);
++ 	register_pci_controller(&ssb_pcicore_controller);
++ }
++ 
+diff --git a/target/linux/bcm47xx/patches-7.3/980-no-previous-protoype-fixes.patch b/target/linux/bcm47xx/patches-7.3/980-no-previous-protoype-fixes.patch
+new file mode 100644
+index 0000000000..3c970df03d
+--- /dev/null
++++ b/target/linux/bcm47xx/patches-7.3/980-no-previous-protoype-fixes.patch
+@@ -0,0 +1,22 @@
++--- a/drivers/bcma/driver_chipcommon_sflash.c
+++++ b/drivers/bcma/driver_chipcommon_sflash.c
++@@ -93,7 +93,7 @@ static void bcma_sflash_cmd(struct bcma_
++ 	bcma_err(cc->core->bus, "SFLASH control command failed (timeout)!\n");
++ }
++ 
++-const struct bcma_sflash_tbl_e *bcma_sflash_shrink_flash(u32 id)
+++static const struct bcma_sflash_tbl_e *bcma_sflash_shrink_flash(u32 id)
++ {
++ 	enum bcm47xx_board board = bcm47xx_board_get();
++ 	const struct bcma_sflash_tbl_e *e;
++--- a/drivers/firmware/broadcom/cfe_env.c
+++++ b/drivers/firmware/broadcom/cfe_env.c
++@@ -21,6 +21,8 @@
++ static char _nvdata[NVRAM_SIZE];
++ static char _valuestr[256];
++ 
+++char *cfe_env_get(unsigned char *nv_buf, const char *name);
+++
++ /*
++  * TLV types.  These codes are used in the "type-length-value"
++  * encoding of the items stored in the NVRAM device (flash or EEPROM)

@@ -1,0 +1,49 @@
+# Linksys WRT160N v3 (bcm47xx/mips74k, BCM4716 + BCM5325E, 4 MiB flash / 32 MiB RAM) on Linux 7.3 (experimental).
+# Wired-only managed switch behind the E8450: no Wi-Fi, no routing, no firewall, no DHCP/DNS server, no IPv6, no package manager.
+# The flash budget is 0x3B0000 bytes (3776 KiB) for the whole TRX; check.sh post enforces it.
+# Target and device lines are added by the workflow.
+CONFIG_TESTING_KERNEL=y
+
+# ---- Wi-Fi off (BCM4716 radio: b43 only, not used)
+# CONFIG_PACKAGE_kmod-b43 is not set
+# CONFIG_PACKAGE_wpad-basic-mbedtls is not set
+
+# ---- router defaults off (DEFAULT_PACKAGES.router)
+# CONFIG_PACKAGE_dnsmasq is not set
+# CONFIG_PACKAGE_firewall4 is not set
+# CONFIG_PACKAGE_nftables is not set
+# CONFIG_PACKAGE_kmod-nft-offload is not set
+# CONFIG_PACKAGE_odhcp6c is not set
+# CONFIG_PACKAGE_odhcpd-ipv6only is not set
+# CONFIG_PACKAGE_ppp is not set
+# CONFIG_PACKAGE_ppp-mod-pppoe is not set
+
+# ---- no HTTPS client / package manager (saves libmbedtls + apk)
+# CONFIG_PACKAGE_apk-mbedtls is not set
+# CONFIG_PACKAGE_uclient-fetch is not set
+# CONFIG_PACKAGE_libustream-mbedtls is not set
+# CONFIG_PACKAGE_ca-bundle is not set
+
+# ---- IPv4-only management
+# CONFIG_IPV6 is not set
+
+# ---- kernel size (the options OpenWrt turns off itself for SMALL_FLASH targets; bcm47xx does not set small_flash)
+CONFIG_KERNEL_CC_OPTIMIZE_FOR_SIZE=y
+CONFIG_KERNEL_PROC_STRIPPED=y
+# CONFIG_KERNEL_KALLSYMS is not set
+# CONFIG_KERNEL_DEBUG_INFO is not set
+# CONFIG_KERNEL_DEBUG_FS is not set
+# CONFIG_KERNEL_SWAP is not set
+# CONFIG_KERNEL_AIO is not set
+# CONFIG_KERNEL_FHANDLE is not set
+# CONFIG_KERNEL_MAGIC_SYSRQ is not set
+# CONFIG_KERNEL_ELF_CORE is not set
+# CONFIG_KERNEL_KEYS is not set
+# CONFIG_KERNEL_CGROUPS is not set
+# CONFIG_KERNEL_NAMESPACES is not set
+# CONFIG_KERNEL_POSIX_MQUEUE is not set
+# CONFIG_USE_SECCOMP is not set
+# CONFIG_KERNEL_SECCOMP is not set
+# CONFIG_KERNEL_PERF_EVENTS is not set
+# CONFIG_KERNEL_FTRACE is not set
+# CONFIG_KERNEL_IO_URING is not set

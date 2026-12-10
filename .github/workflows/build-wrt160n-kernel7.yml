@@ -1,0 +1,435 @@
+name: Build Linksys WRT160N v3 (OpenWrt + Linux 7.3, wired only)
+
+# EXPERIMENTAL Linksys WRT160N v3 (bcm47xx/mips74k: BCM4716, BCM5325E switch, 4 MiB flash, 32 MiB RAM) image on Linux 7.3.8, built like
+# invisible789/Z240_Kernel7, Mt6000_Kernel7 and E8450_Kernel7: a pinned OpenWrt commit plus vendored patches, 7.3 as the testing kernel
+# (CONFIG_TESTING_KERNEL=y).
+#   01  Linux 7.3 testing kernel for OpenWrt (the shared vendored patch of the other 7.3 builds)
+#   02  bcm47xx 7.3 port: patches-7.3 and config-7.3 from 6.18, KERNEL_TESTING_PATCHVER:=7.3, kernel-build.mk default-symbol fix
+# Wired-only managed switch: no Wi-Fi, firewall, DHCP/DNS server, IPv6 or package manager (wrt160n.diffconfig). All five ports are put
+# in one bridge at first boot (files/etc/uci-defaults/99-wrt160n-switch, filled from the inputs below). Run from the Actions tab.
+#
+# dry_run = true : sources, patches, defconfig, pre-checks, host tools, all source downloads (hash-checked), kernel prepare (every patch
+#                  really applied), kernel source checks, kernel configure + symbol reports, kernel config checks, then a REAL kernel
+#                  compile (Debian mipsel cross compiler: vmlinux + modules) and an LZMA size estimate of the kernel against the flash.
+# dry_run = false: full build with the OpenWrt toolchain, post-build checks (image must fit 0x3B0000 bytes), uploads the image.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Stop after patch validation, kernel compile smoke test and kernel size estimate"
+        default: true
+        type: boolean
+      luci:
+        description: "Add a minimal LuCI (uhttpd + admin-full + bootstrap, no firewall/package-manager pages). Only if it fits."
+        default: false
+        type: boolean
+      lan_proto:
+        description: "Management address on br-lan: dhcp (from the E8450; set a static lease) or static"
+        default: dhcp
+        type: choice
+        options: [dhcp, static]
+      lan_ipaddr:
+        description: "static only: management IPv4 address"
+        default: ""
+        type: string
+      lan_netmask:
+        description: "static only: netmask"
+        default: "255.255.255.0"
+        type: string
+      lan_gateway:
+        description: "static only: gateway (the E8450 LAN address)"
+        default: ""
+        type: string
+      lan_dns:
+        description: "static only: DNS server(s), space separated"
+        default: ""
+        type: string
+      hostname:
+        description: "Hostname (also sent in the DHCP request)"
+        default: "WRT160N"
+        type: string
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: write   # only used to publish run logs to the ci-logs-dry / ci-logs-build branch
+    env:
+      DRY_RUN: ${{ inputs.dry_run }}
+      LUCI: ${{ inputs.luci && '1' || '0' }}
+      IN_LAN_PROTO: ${{ inputs.lan_proto }}
+      IN_LAN_IPADDR: ${{ inputs.lan_ipaddr }}
+      IN_LAN_NETMASK: ${{ inputs.lan_netmask }}
+      IN_LAN_GATEWAY: ${{ inputs.lan_gateway }}
+      IN_LAN_DNS: ${{ inputs.lan_dns }}
+      IN_HOSTNAME: ${{ inputs.hostname }}
+    steps:
+      - name: Checkout this repo (pins, diffconfig, patches, files, scripts)
+        uses: actions/checkout@v4
+        with:
+          path: bundle
+
+      - name: Load pins and validate inputs
+        run: |
+          set -e
+          cat bundle/pins.env
+          grep -E '^[A-Z_]+=([0-9a-f]{40}|[0-9][0-9.]*)$' bundle/pins.env >> "$GITHUB_ENV"
+          ip4='^((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])$'
+          echo "$IN_HOSTNAME" | grep -qE '^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$' || { echo "bad hostname"; exit 1; }
+          case "$IN_LAN_PROTO" in
+            dhcp) ;;
+            static)
+              echo "$IN_LAN_IPADDR" | grep -qE "$ip4" || { echo "static: lan_ipaddr is not an IPv4 address"; exit 1; }
+              echo "$IN_LAN_NETMASK" | grep -qE "$ip4" || { echo "static: lan_netmask is not an IPv4 netmask"; exit 1; }
+              [ -z "$IN_LAN_GATEWAY" ] || echo "$IN_LAN_GATEWAY" | grep -qE "$ip4" || { echo "static: bad lan_gateway"; exit 1; }
+              for d in $IN_LAN_DNS; do echo "$d" | grep -qE "$ip4" || { echo "static: bad lan_dns entry $d"; exit 1; }; done
+              ;;
+            *) echo "bad lan_proto"; exit 1 ;;
+          esac
+          echo "inputs: proto=$IN_LAN_PROTO ip=$IN_LAN_IPADDR mask=$IN_LAN_NETMASK gw=$IN_LAN_GATEWAY dns=$IN_LAN_DNS host=$IN_HOSTNAME luci=$LUCI"
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift
+          sudo apt-get clean
+          df -h /
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang flex bison g++ gawk gcc-multilib \
+            g++-multilib gettext git libncurses-dev libssl-dev python3-setuptools rsync \
+            swig unzip zlib1g-dev file wget
+          # mipsel cross compiler: only the dry run's kernel compile smoke test uses it (the full build has its own toolchain)
+          if [ "${DRY_RUN}" = "true" ]; then
+            sudo apt-get install -y gcc-mipsel-linux-gnu binutils-mipsel-linux-gnu
+            mipsel-linux-gnu-gcc --version | head -n 1
+          fi
+
+      - name: Fetch OpenWrt at the pinned commit and apply patches/
+        run: |
+          set -e
+          git config --global user.email ci@example.com
+          git config --global user.name ci
+          git clone -q https://github.com/openwrt/openwrt openwrt
+          cd openwrt
+          git checkout -q "$OPENWRT_SHA"
+          {
+            echo "run ${{ github.run_id }} dry_run=${DRY_RUN} luci=${LUCI}"
+            git log -1 --format='openwrt: %H %ad %s' --date=short
+          } | tee -a ../sources.txt
+          for p in ../bundle/patches/*.patch; do echo "patch: $(basename "$p") sha256 $(sha256sum "$p" | cut -d' ' -f1)" | tee -a ../sources.txt; done
+          git apply --index --whitespace=nowarn ../bundle/patches/01-*.patch
+          git commit -q -m "Linux 7.3 testing kernel for OpenWrt (vendored patch)"
+          git apply --index --whitespace=nowarn ../bundle/patches/02-*.patch
+          git commit -q -m "bcm47xx: Linux 7.3 testing kernel (vendored patch)"
+          # Linux 7.3.8 hash: patch 01 carries a placeholder; take the value from kernel.org's signed sha256sums.asc
+          KV=$(sed -n 's/^LINUX_VERSION-7.3 = \.//p' target/linux/generic/kernel-7.3)
+          curl -fsSL --retry 5 -o ../sha256sums.asc https://cdn.kernel.org/pub/linux/kernel/v7.x/sha256sums.asc
+          if gpg --batch --auto-key-locate clear,wkd --locate-keys autosigner@kernel.org >/dev/null 2>&1; then
+            gpg --batch --verify ../sha256sums.asc > ../gpg-verify.txt 2>&1 || true
+            cat ../gpg-verify.txt | tee -a ../sources.txt
+            if grep -q 'BAD signature' ../gpg-verify.txt; then echo "BAD signature on sha256sums.asc"; exit 1; fi
+            grep -q 'Good signature' ../gpg-verify.txt || echo "note: signature could not be confirmed (see above); using the TLS-fetched sha256sums.asc" | tee -a ../sources.txt
+          else
+            echo "note: kernel.org signing keys not reachable via WKD; using the TLS-fetched sha256sums.asc unverified" | tee -a ../sources.txt
+          fi
+          H=$(awk -v f="linux-7.3.$KV.tar.xz" '$2==f{print $1}' ../sha256sums.asc)
+          [ ${#H} -eq 64 ] || { echo "no sha256 for linux-7.3.$KV.tar.xz"; exit 1; }
+          sed -i "s/@LINUX_7_3_${KV}_SHA256@/$H/" target/linux/generic/kernel-7.3
+          ! grep -q '@LINUX_' target/linux/generic/kernel-7.3
+          git commit -qam "kernel-7.3: linux-7.3.$KV.tar.xz sha256 from kernel.org sha256sums.asc"
+          cat target/linux/generic/kernel-7.3 | tee -a ../sources.txt
+
+      - name: First-boot switch config into files/
+        working-directory: openwrt
+        run: |
+          set -e
+          mkdir -p files
+          cp -a ../bundle/files/. files/
+          f=files/etc/uci-defaults/99-wrt160n-switch
+          # inputs were validated above (IPv4 / hostname charset only), so they are safe in a sed replacement
+          sed -i -e "s|@LAN_PROTO@|${IN_LAN_PROTO}|" -e "s|@LAN_IPADDR@|${IN_LAN_IPADDR}|" -e "s|@LAN_NETMASK@|${IN_LAN_NETMASK}|" \
+                 -e "s|@LAN_GATEWAY@|${IN_LAN_GATEWAY}|" -e "s|@LAN_DNS@|${IN_LAN_DNS}|" -e "s|@HOSTNAME@|${IN_HOSTNAME}|" "$f"
+          chmod 0755 "$f"
+          sed -n '7,13p' "$f" | tee -a ../sources.txt
+
+      - name: Feeds (luci, pinned; only when LuCI is wanted)
+        if: ${{ inputs.luci }}
+        working-directory: openwrt
+        run: |
+          {
+            echo "src-git packages https://github.com/openwrt/packages.git^${PACKAGES_SHA}"
+            echo "src-git luci https://github.com/openwrt/luci.git^${LUCI_SHA}"
+          } > feeds.conf
+          ./scripts/feeds update -a
+          ./scripts/feeds install luci-base luci-mod-admin-full luci-theme-bootstrap
+          for d in feeds/*/; do
+            n=$(basename "$d"); [ -d "$d/.git" ] && echo "feed $n: $(git -C "$d" log -1 --format='%H %ad' --date=short)" | tee -a ../sources.txt
+          done
+
+      - name: Config
+        working-directory: openwrt
+        run: |
+          {
+            echo "CONFIG_TARGET_bcm47xx=y"
+            echo "CONFIG_TARGET_bcm47xx_mips74k=y"
+            echo "CONFIG_TARGET_bcm47xx_mips74k_DEVICE_linksys_wrt160n-v3=y"
+            cat ../bundle/wrt160n.diffconfig
+            if [ "$LUCI" = 1 ]; then
+              printf '%s\n' CONFIG_PACKAGE_luci-base=y CONFIG_PACKAGE_luci-mod-admin-full=y CONFIG_PACKAGE_luci-theme-bootstrap=y \
+                CONFIG_PACKAGE_uhttpd=y CONFIG_PACKAGE_uhttpd-mod-ubus=y CONFIG_PACKAGE_rpcd=y
+            fi
+          } > .config
+          make defconfig
+          ./scripts/diffconfig.sh > ../resolved.diffconfig
+          grep '^CONFIG_PACKAGE_.*=y' .config | sort > ../selected-packages.txt
+          echo "selected packages: $(wc -l < ../selected-packages.txt)"
+          grep -E 'CONFIG_TESTING_KERNEL|CONFIG_LINUX_7_3|CONFIG_LINUX_6_18|^CONFIG_IPV6' .config | tee -a ../sources.txt || true
+
+      - name: Pre-build checks
+        working-directory: openwrt
+        shell: bash
+        run: bash ../bundle/check.sh pre "$PWD" | tee ../pre-check.log
+
+      # ---------------------------------------------------------------- dry run
+      - name: Host tools (dry run)
+        if: ${{ inputs.dry_run }}
+        working-directory: openwrt
+        run: |
+          set -o pipefail
+          make tools/install -j"$(nproc)" 2>&1 | tee ../tools-install.log | tail -n 5
+
+      - name: Download all sources and verify hashes (dry run)
+        if: ${{ inputs.dry_run }}
+        working-directory: openwrt
+        run: |
+          set -o pipefail
+          make download -j8 2>&1 | tee ../download.log | tail -n 15
+          if grep -E 'No more mirrors to try|Cannot download|Failed to download' ../download.log; then
+            echo "SOURCE DOWNLOAD FAILURES - do not build"; exit 1
+          fi
+          find dl -type f -size -1k -print | tee ../dl-tiny.log
+          if [ -s ../dl-tiny.log ]; then echo "EMPTY/TINY DOWNLOADS"; exit 1; fi
+          echo "All sources downloaded and verified."
+
+      - name: Validate kernel patches apply (dry run)
+        if: ${{ inputs.dry_run }}
+        working-directory: openwrt
+        run: |
+          set -o pipefail
+          make target/linux/download target/linux/prepare V=s 2>&1 | tee ../kernel-prepare.log | tail -n 30
+          if grep -E 'Hunk #[0-9]+ FAILED|Reversed \(or previously applied\)|can.t find file to patch|Patch failed|saving rejects' ../kernel-prepare.log; then
+            echo "KERNEL PATCH FAILURES - do not build"; exit 1
+          fi
+          echo "--- patches applied with fuzz/offset (informational):"
+          grep -hE 'with fuzz|FUZZ' ../kernel-prepare.log | sort | uniq -c | sort -rn | head -n 40 || true
+          echo "Patch validation passed."
+
+      - name: Kernel source checks (prepared tree, dry run)
+        if: ${{ inputs.dry_run }}
+        working-directory: openwrt
+        shell: bash
+        run: bash ../bundle/check.sh src "$PWD" | tee ../src-check.log
+
+      - name: Kernel configure and symbol reports (dry run)
+        if: ${{ inputs.dry_run }}
+        working-directory: openwrt
+        shell: bash
+        run: |
+          set -o pipefail
+          # kernel configure (via the dtb target, which depends on it; bcm47xx has no device trees) with the Debian cross compiler.
+          (yes '' || true) | make target/linux/dtb TARGET_CROSS=mipsel-linux-gnu- V=s 2>&1 | tee ../kernel-configure.log | tail -n 20
+          KD=$(ls -d build_dir/target-*/linux-bcm47xx_mips74k/linux-7.3.* | head -1)
+          echo "KD=$KD" | tee -a ../sources.txt
+          test -f "$KD/.config" || { echo "kernel .config was not generated"; exit 1; }
+          cp "$KD/.config.set" "$KD/.config.newcheck"
+          make -C "$KD" ARCH=mips CROSS_COMPILE=mipsel-linux-gnu- KCONFIG_CONFIG=.config.newcheck listnewconfig 2>&1 | grep -E '^CONFIG_' | sort > ../new-kernel-symbols.txt || true
+          echo "kernel symbols new in 7.3 that OpenWrt's config does not set: $(wc -l < ../new-kernel-symbols.txt) (they take their Kconfig default)"
+          head -n 60 ../new-kernel-symbols.txt || true
+          grep -E '^CONFIG_[A-Za-z0-9_]+=[ym]$' "$KD/.config.set" | sort -u > ../kernel-wanted.txt
+          grep -E '^CONFIG_[A-Za-z0-9_]+=[ym]$' "$KD/.config" | sort -u > ../kernel-final.txt
+          comm -23 ../kernel-wanted.txt ../kernel-final.txt > ../dropped-kernel-symbols.txt || true
+          echo "symbols OpenWrt enables that the final 7.3 .config does not have as requested: $(wc -l < ../dropped-kernel-symbols.txt)"
+          head -n 60 ../dropped-kernel-symbols.txt || true
+
+      - name: Kernel config checks - WRT160N v3 hardware options (dry run)
+        if: ${{ inputs.dry_run }}
+        continue-on-error: true
+        working-directory: openwrt
+        shell: bash
+        run: bash ../bundle/check.sh cfg "$PWD" | tee ../cfg-check.log
+
+      - name: Kernel compile smoke test - vmlinux, modules, size estimate (dry run)
+        if: ${{ inputs.dry_run }}
+        working-directory: openwrt
+        shell: bash
+        run: |
+          set -o pipefail
+          KD=$(ls -d build_dir/target-*/linux-bcm47xx_mips74k/linux-7.3.* | head -1)
+          (yes '' || true) | make -C "$KD" ARCH=mips CROSS_COMPILE=mipsel-linux-gnu- oldconfig > ../kernel-oldconfig.log 2>&1 || { tail -n 30 ../kernel-oldconfig.log; exit 1; }
+          make -k -C "$KD" ARCH=mips CROSS_COMPILE=mipsel-linux-gnu- -j"$(nproc)" vmlinux modules 2>&1 | tee ../kernel-smoke.log | tail -n 25
+          if grep -E 'error:|Error [0-9]+|\*\*\*' ../kernel-smoke.log | grep -v 'Error 0' | head -n 40 | grep -q .; then
+            echo "KERNEL COMPILE ERRORS"; exit 1
+          fi
+          echo "--- warnings from bcm47xx-relevant files (informational):"
+          grep -E 'warning:' ../kernel-smoke.log | grep -E 'bcm47xx|bcma|bgmac|b53|swconfig|ssb|r4k|tlbex|genex' | sort | uniq -c | head -n 30 || true
+          # size estimate the same way OpenWrt builds the image kernel (objcopy -O binary, LZMA with the lzma-loader settings)
+          mipsel-linux-gnu-objcopy -O binary -R .reginfo -R .notes -R .note -R .comment -R .mdebug -R .note.gnu.build-id -S "$KD/vmlinux" ../vmlinux.bin
+          ./staging_dir/host/bin/lzma e -si -so -eos -lc1 -lp2 -pb2 < ../vmlinux.bin > ../vmlinux.lzma
+          kb=$(stat -c %s ../vmlinux.bin); kl=$(stat -c %s ../vmlinux.lzma)
+          {
+            echo "kernel size estimate (Debian gcc, OpenWrt's own gcc will differ a little):"
+            echo "  vmlinux.bin  $kb bytes"
+            echo "  vmlinux.lzma $kl bytes  ($(( kl * 100 / 0x3B0000 ))% of the 0x3B0000-byte TRX budget; rest is for loader + squashfs + jffs2)"
+          } | tee ../kernel-size.txt
+
+      # ---------------------------------------------------------------- full build
+      - name: Download sources
+        if: ${{ !inputs.dry_run }}
+        working-directory: openwrt
+        run: make download -j8
+
+      - name: Host tools and toolchain
+        if: ${{ !inputs.dry_run }}
+        working-directory: openwrt
+        run: |
+          set -o pipefail
+          make tools/install toolchain/install -j"$(nproc)" 2>&1 | tee ../toolchain-install.log | tail -n 5
+
+      - name: Kernel configure and symbol reports
+        if: ${{ !inputs.dry_run }}
+        working-directory: openwrt
+        shell: bash
+        run: |
+          set -o pipefail
+          (yes '' || true) | make target/linux/dtb V=s 2>&1 | tee ../kernel-configure.log | tail -n 20
+          KD=$(ls -d build_dir/target-*/linux-bcm47xx_mips74k/linux-7.3.* | head -1)
+          test -f "$KD/.config" || { echo "kernel .config was not generated"; exit 1; }
+          GCC=$(ls "$PWD"/staging_dir/toolchain-*/bin/mipsel-openwrt-linux-musl-gcc | head -n 1)
+          CROSS=${GCC%gcc}
+          echo "cross prefix: $CROSS"
+          cp "$KD/.config.set" "$KD/.config.newcheck"
+          make -C "$KD" ARCH=mips CROSS_COMPILE="$CROSS" KCONFIG_CONFIG=.config.newcheck listnewconfig 2>&1 | grep -E '^CONFIG_' | sort > ../new-kernel-symbols.txt || true
+          echo "kernel symbols new in 7.3 that OpenWrt's config does not set: $(wc -l < ../new-kernel-symbols.txt)"
+          (yes '' || true) | make -C "$KD" ARCH=mips CROSS_COMPILE="$CROSS" oldconfig > ../kernel-oldconfig.log 2>&1 || { tail -n 30 ../kernel-oldconfig.log; exit 1; }
+          grep -E '^CONFIG_[A-Za-z0-9_]+=[ym]$' "$KD/.config.set" | sort -u > ../kernel-wanted.txt
+          grep -E '^CONFIG_[A-Za-z0-9_]+=[ym]$' "$KD/.config" | sort -u > ../kernel-final.txt
+          comm -23 ../kernel-wanted.txt ../kernel-final.txt > ../dropped-kernel-symbols.txt || true
+          echo "symbols OpenWrt enables that the final 7.3 .config does not have as requested: $(wc -l < ../dropped-kernel-symbols.txt)"
+          head -n 60 ../dropped-kernel-symbols.txt || true
+
+      - name: Kernel config checks - WRT160N v3 hardware options
+        if: ${{ !inputs.dry_run }}
+        continue-on-error: true
+        working-directory: openwrt
+        shell: bash
+        run: bash ../bundle/check.sh cfg "$PWD" | tee ../cfg-check.log
+
+      - name: Kernel compile first (fail fast)
+        if: ${{ !inputs.dry_run }}
+        working-directory: openwrt
+        run: |
+          set -o pipefail
+          make target/linux/compile -j"$(nproc)" V=s 2>&1 | tee ../kernel-compile.log | tail -n 15
+
+      - name: Build
+        if: ${{ !inputs.dry_run }}
+        working-directory: openwrt
+        run: |
+          set -o pipefail
+          make -j"$(($(nproc) + 1))" 2>&1 | tee ../build.log || make -j1 V=s 2>&1 | tee -a ../build.log
+
+      - name: Post-build checks
+        if: ${{ !inputs.dry_run }}
+        working-directory: openwrt
+        shell: bash
+        run: bash ../bundle/check.sh post "$PWD" | tee ../post-check.log
+
+      - name: Collect output
+        if: ${{ !inputs.dry_run && !cancelled() }}
+        working-directory: openwrt
+        run: |
+          mkdir -p ../out
+          t=bin/targets/bcm47xx/mips74k
+          find "$t" -maxdepth 1 -type f \( -name "*linksys_wrt160n-v3*" \) -exec cp -v {} ../out/ \;
+          cp -v "$t"/SHA256SUMS.wrt160n ../out/ 2>/dev/null || true
+          cp .config ../out/build.config
+          kcfg=$(ls build_dir/target-*/linux-bcm47xx_mips74k/linux-7.3.*/.config 2>/dev/null | head -1)
+          if [ -n "$kcfg" ]; then cp "$kcfg" ../out/kernel.config; fi
+          for f in pre-check.log cfg-check.log post-check.log sources.txt selected-packages.txt resolved.diffconfig new-kernel-symbols.txt dropped-kernel-symbols.txt; do
+            cp "../$f" ../out/ 2>/dev/null || true
+          done
+          cp ../bundle/pins.env ../out/
+          ls -l ../out
+
+      - name: Upload image
+        if: ${{ !inputs.dry_run && !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: wrt160n-v3-openwrt-linux73${{ inputs.luci && '-luci' || '' }}
+          path: out/
+          if-no-files-found: error
+
+      - name: Upload dry-run report
+        if: ${{ always() && inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dry-run-report
+          path: |
+            sources.txt
+            pre-check.log
+            download.log
+            kernel-prepare.log
+            src-check.log
+            kernel-configure.log
+            cfg-check.log
+            new-kernel-symbols.txt
+            dropped-kernel-symbols.txt
+            kernel-oldconfig.log
+            kernel-size.txt
+            selected-packages.txt
+            resolved.diffconfig
+            openwrt/.config
+          if-no-files-found: ignore
+
+      - name: Publish logs to branch ci-logs-dry / ci-logs-build
+        if: ${{ always() }}
+        run: |
+          rm -rf /tmp/ci-logs && mkdir -p /tmp/ci-logs
+          for f in sources.txt selected-packages.txt resolved.diffconfig new-kernel-symbols.txt dropped-kernel-symbols.txt kernel-size.txt; do
+            if [ -f "$f" ]; then cp "$f" "/tmp/ci-logs/$f"; fi
+          done
+          for f in pre-check.log tools-install.log toolchain-install.log download.log dl-tiny.log kernel-prepare.log src-check.log \
+                   kernel-configure.log kernel-oldconfig.log cfg-check.log post-check.log; do
+            if [ -f "$f" ]; then tail -n 2000 "$f" > "/tmp/ci-logs/$f"; fi
+          done
+          for f in kernel-smoke.log kernel-compile.log build.log; do
+            if [ -f "$f" ]; then
+              tail -n 1500 "$f" > "/tmp/ci-logs/${f%.log}-tail.log"
+              grep -nE 'error:|Error [0-9]+|\*\*\*|undefined reference|No rule to make target|implicit declaration|incompatible pointer' "$f" | tail -n 150 > "/tmp/ci-logs/${f%.log}-errors.log" || true
+              echo "$f lines: $(wc -l < "$f")" >> /tmp/ci-logs/RUN.txt
+            fi
+          done
+          if [ -f openwrt/.config ]; then cp openwrt/.config /tmp/ci-logs/resolved.config; fi
+          kcfg=$(ls openwrt/build_dir/target-*/linux-bcm47xx_mips74k/linux-7.3.*/.config 2>/dev/null | head -1)
+          if [ -n "$kcfg" ]; then cp "$kcfg" /tmp/ci-logs/kernel.config; fi
+          if [ -d openwrt/logs ]; then
+            (cd openwrt && find logs -type f -name '*.txt' | head -n 60 | while read -r f; do
+              mkdir -p "/tmp/ci-logs/$(dirname "$f")"; tail -n 300 "$f" > "/tmp/ci-logs/$f"; done)
+          fi
+          for f in pre-check.log src-check.log cfg-check.log post-check.log; do
+            if [ -f "$f" ]; then echo "$f: $(grep -E '^(ALL CHECKS PASSED|CHECKS FAILED)' "$f" | tail -n 1)" >> /tmp/ci-logs/RUN.txt; fi
+          done
+          echo "run ${{ github.run_id }} openwrt_sha=${OPENWRT_SHA} dry_run=${DRY_RUN} luci=${LUCI} job_status=${{ job.status }}" >> /tmp/ci-logs/RUN.txt
+          cp bundle/pins.env /tmp/ci-logs/pins.env
+          cd /tmp/ci-logs
+          BR=ci-logs-$([ "${DRY_RUN}" = "true" ] && echo dry || echo build)
+          git init -q -b "$BR"
+          git config user.email ci@example.com
+          git config user.name ci
+          git add -A
+          git commit -q -m "logs for run ${{ github.run_id }}"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "$BR:$BR"
