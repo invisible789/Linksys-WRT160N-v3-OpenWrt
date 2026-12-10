@@ -1,0 +1,14 @@
+[src] prepared kernel source (build_dir/target-mipsel_74kc_musl/linux-bcm47xx_mips74k/linux-6.18.67)
+  ok    kernel source is 6.18.67
+  ok    arch/mips/bcm47xx platform code
+  ok    bcma bus driver
+  ok    bcma serial flash (with the OpenWrt small-block table, patch 800)
+  ok    bgmac (BCM4716 GMAC) driver
+  ok    bcm47xxpart MTD parser
+  ok    bcm47xxsflash MTD driver
+  ok    bcm47xx nvram driver
+  ok    b53 swconfig driver (BCM5325E)
+  ok    swconfig core
+  ok    mtdsplit (rootfs_data split)
+
+ALL CHECKS PASSED (src)

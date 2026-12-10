@@ -1,0 +1,3 @@
+kernel size estimate (Debian gcc, OpenWrt's own gcc will differ a little):
+  vmlinux.bin  6404892 bytes
+  vmlinux.lzma 1975750 bytes  (51% of the 0x3B0000-byte TRX budget; rest is for loader + squashfs + jffs2)

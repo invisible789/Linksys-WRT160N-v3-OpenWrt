@@ -1,0 +1,5 @@
+kernel-smoke.log lines: 1916
+pre-check.log: ALL CHECKS PASSED (pre)
+src-check.log: ALL CHECKS PASSED (src)
+cfg-check.log: ALL CHECKS PASSED (cfg)
+run 48588725820 openwrt_sha=645a53a879f58adfc08d6fd6dd1477b75e139077 dry_run=true luci=0 job_status=success
