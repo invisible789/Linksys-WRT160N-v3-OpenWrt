@@ -8,7 +8,7 @@ An earlier Linux 7.3.8 port (git history up to `a5959fa`) was dropped: on 7.3 fo
 longer offers PREEMPT_NONE, for no gain on this device.
 
 **Stock OpenWrt, no Wi-Fi.** All default packages are built in (dnsmasq, firewall4/nftables, odhcpd/odhcp6c, ppp/pppoe, ustp, apk,
-uclient-fetch, ca-bundle) and the network config is OpenWrt's own: lan/wan from the bcm47xx board detection, LAN `192.168.1.1/24`
+uclient-fetch, ca-bundle) plus LuCI (the stock `luci` collection: web UI with firewall, PPP/IPv6 protocol and package-manager pages; workflow input `luci`, on by default) and the network config is OpenWrt's own: lan/wan from the bcm47xx board detection, LAN `192.168.1.1/24`
 with DHCP server, WAN as DHCP client, firewall with NAT between them. Only the Wi-Fi (`kmod-b43`, `wpad-basic-mbedtls`) is left
 out: the radio is 802.11g only and the Wi-Fi stack does not fit the flash.
 

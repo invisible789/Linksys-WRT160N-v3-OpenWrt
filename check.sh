@@ -23,7 +23,7 @@ JFFS2_MIN_BLOCKS=5      # below this the jffs2 overlay is not usable and OpenWrt
 
 WANT="base-files busybox dropbear netifd uci procd fstools logd mtd swconfig nvram otrx kmod-gpio-button-hotplug kmod-leds-gpio dnsmasq firewall4 nftables-json kmod-nft-offload odhcp6c odhcpd-ipv6only ppp ppp-mod-pppoe ustp apk-mbedtls uclient-fetch libustream-mbedtls ca-bundle"
 NOT_WANTED="kmod-b43 kmod-mac80211 kmod-cfg80211 wpad-basic-mbedtls hostapd-common"
-LUCI_WANT="uhttpd uhttpd-mod-ubus rpcd luci-base luci-mod-admin-full luci-theme-bootstrap"
+LUCI_WANT="luci luci-light luci-base luci-mod-admin-full luci-mod-network luci-mod-status luci-mod-system luci-theme-bootstrap luci-app-firewall luci-app-package-manager luci-proto-ppp luci-proto-ipv6 rpcd rpcd-mod-rrdns uhttpd uhttpd-mod-ubus"
 # Hardware/boot kernel options the WRT160N v3 needs (bcm47xx config-6.18 + mips74k/config-default); must be =y in the final kernel .config.
 KCRIT="BCM47XX BCM47XX_BCMA BCM47XX_NVRAM BCM47XX_SPROM BCM47XX_WDT BCMA BCMA_HOST_SOC BCMA_DRIVER_MIPS BCMA_DRIVER_GPIO BCMA_DRIVER_GMAC_CMN
  BCMA_SFLASH BGMAC BGMAC_BCMA MTD_BCM47XXSFLASH MTD_BCM47XX_PARTS MTD_PARSER_TRX SWCONFIG SWCONFIG_B53 SWCONFIG_B53_PHY_DRIVER

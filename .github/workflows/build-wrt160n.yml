@@ -18,8 +18,8 @@ on:
         default: true
         type: boolean
       luci:
-        description: "Add a minimal LuCI (uhttpd + admin-full + bootstrap). Only if it fits."
-        default: false
+        description: "Include LuCI (the stock luci collection: luci-light + luci-app-package-manager)"
+        default: true
         type: boolean
 
 jobs:
@@ -100,7 +100,7 @@ jobs:
           done
 
 
-      - name: Feeds (luci, pinned; only when LuCI is wanted)
+      - name: Feeds (packages + luci, pinned; only when LuCI is wanted)
         if: ${{ inputs.luci }}
         working-directory: openwrt
         run: |
@@ -109,7 +109,7 @@ jobs:
             echo "src-git luci https://github.com/openwrt/luci.git^${LUCI_SHA}"
           } > feeds.conf
           ./scripts/feeds update -a
-          ./scripts/feeds install luci-base luci-mod-admin-full luci-theme-bootstrap
+          ./scripts/feeds install luci   # the stock "luci" collection, as in official images
           for d in feeds/*/; do
             n=$(basename "$d"); [ -d "$d/.git" ] && echo "feed $n: $(git -C "$d" log -1 --format='%H %ad' --date=short)" | tee -a ../sources.txt
           done
@@ -123,8 +123,7 @@ jobs:
             echo "CONFIG_TARGET_bcm47xx_mips74k_DEVICE_linksys_wrt160n-v3=y"
             cat ../bundle/wrt160n.diffconfig
             if [ "$LUCI" = 1 ]; then
-              printf '%s\n' CONFIG_PACKAGE_luci-base=y CONFIG_PACKAGE_luci-mod-admin-full=y CONFIG_PACKAGE_luci-theme-bootstrap=y \
-                CONFIG_PACKAGE_uhttpd=y CONFIG_PACKAGE_uhttpd-mod-ubus=y CONFIG_PACKAGE_rpcd=y
+              echo CONFIG_PACKAGE_luci=y   # luci-light (admin-full, firewall, proto-ppp/ipv6, bootstrap, uhttpd) + package manager
             fi
           } > .config
           make defconfig
