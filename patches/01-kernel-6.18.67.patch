@@ -1,0 +1,8 @@
+diff --git a/target/linux/generic/kernel-6.18 b/target/linux/generic/kernel-6.18
+--- a/target/linux/generic/kernel-6.18
++++ b/target/linux/generic/kernel-6.18
+@@ -1,2 +1,2 @@
+-LINUX_VERSION-6.18 = .66
+-LINUX_KERNEL_HASH-6.18.66 = ec20b4abccab56c0656ae93aa869d650b3436edb6a88cf557b66fb44911811a9
++LINUX_VERSION-6.18 = .67
++LINUX_KERNEL_HASH-6.18.67 = @LINUX_6_18_67_SHA256@

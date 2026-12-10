@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks for the Linksys WRT160N v3 (bcm47xx/mips74k) OpenWrt + Linux 7.3 (experimental, wired-only) build.
+# Checks for the Linksys WRT160N v3 (bcm47xx/mips74k) OpenWrt build on the default bcm47xx kernel 6.18 (wired only, stock port layout).
 #   check.sh pre  <openwrt-dir>   after patches + feeds + make defconfig
 #   check.sh src  <openwrt-dir>   after "make target/linux/prepare": the prepared kernel source
 #   check.sh cfg  <openwrt-dir>   after the kernel configure step: the final kernel .config
@@ -12,8 +12,8 @@ LUCI="${LUCI:-0}"
 DEVICE=linksys_wrt160n-v3
 cd "$DIR" || { echo "no such dir: $DIR"; exit 2; }
 
-KSERIES=7.3
-KVER=7.3.8   # must match target/linux/generic/kernel-7.3 from patches/
+KSERIES=6.18
+KVER=6.18.67   # must match target/linux/generic/kernel-6.18 from patches/01
 
 # Flash: 4 MiB serial flash, 64 KiB erase blocks. CFE 0x000000-0x03FFFF, nvram in the last block 0x3F0000-0x3FFFFF.
 # The TRX (Linksys .bin minus its 32-byte addpattern header) lives at 0x040000 and must end by 0x3F0000.
@@ -22,9 +22,9 @@ ERASE=$((0x10000))
 JFFS2_MIN_BLOCKS=5      # below this the jffs2 overlay is not usable and OpenWrt falls back to a RAM overlay (settings not kept)
 
 WANT="base-files busybox dropbear netifd uci procd fstools logd mtd swconfig nvram otrx kmod-gpio-button-hotplug kmod-leds-gpio"
-NOT_WANTED="kmod-b43 kmod-mac80211 kmod-cfg80211 wpad-basic-mbedtls hostapd-common dnsmasq firewall4 nftables-json kmod-nft-offload odhcp6c odhcpd-ipv6only ppp ppp-mod-pppoe apk-mbedtls uclient-fetch libustream-mbedtls ca-bundle libmbedtls"
+NOT_WANTED="ustp kmod-b43 kmod-mac80211 kmod-cfg80211 wpad-basic-mbedtls hostapd-common dnsmasq firewall4 nftables-json kmod-nft-offload odhcp6c odhcpd-ipv6only ppp ppp-mod-pppoe apk-mbedtls uclient-fetch libustream-mbedtls ca-bundle libmbedtls"
 LUCI_WANT="uhttpd uhttpd-mod-ubus rpcd luci-base luci-mod-admin-full luci-theme-bootstrap"
-# Hardware/boot kernel options the WRT160N v3 needs (bcm47xx config-7.3 + mips74k/config-default); must be =y in the final 7.3 .config.
+# Hardware/boot kernel options the WRT160N v3 needs (bcm47xx config-6.18 + mips74k/config-default); must be =y in the final kernel .config.
 KCRIT="BCM47XX BCM47XX_BCMA BCM47XX_NVRAM BCM47XX_SPROM BCM47XX_WDT BCMA BCMA_HOST_SOC BCMA_DRIVER_MIPS BCMA_DRIVER_GPIO BCMA_DRIVER_GMAC_CMN
  BCMA_SFLASH BGMAC BGMAC_BCMA MTD_BCM47XXSFLASH MTD_BCM47XX_PARTS MTD_PARSER_TRX SWCONFIG SWCONFIG_B53 SWCONFIG_B53_PHY_DRIVER
  CPU_MIPS32_R2 CPU_LITTLE_ENDIAN SERIAL_8250 SQUASHFS JFFS2_FS MTD_SPLIT_SQUASHFS_ROOT"
@@ -69,27 +69,22 @@ kernel_cfg_checks() {
   chk "no MPTCP / multicast routing in the kernel" bash -c '! grep -qE "^CONFIG_(MPTCP|IP_MROUTE|IPV6_MROUTE)=y" "$1"' _ "$cfg"
   chk "no kallsyms (size)" bash -c '! grep -q "^CONFIG_KALLSYMS=y" "$1"' _ "$cfg"
   chk "optimized for size (-Os)" grep -q '^CONFIG_CC_OPTIMIZE_FOR_SIZE=y' "$cfg"
-  # 7.3 offers MIPS only PREEMPT_VOLUNTARY or PREEMPT (no PREEMPT_NONE, no PREEMPT_LAZY); VOLUNTARY is the non-preemptible one
-  chk "no full preemption (PREEMPT_VOLUNTARY=y, TINY_RCU=y, as close to 6.18's PREEMPT_NONE as 7.3 allows)" bash -c 'grep -q "^CONFIG_PREEMPT_VOLUNTARY=y" "$1" && grep -q "^CONFIG_TINY_RCU=y" "$1" && ! grep -qE "^CONFIG_(PREEMPT|PREEMPTION)=y" "$1"' _ "$cfg"
+  chk "non-preemptible kernel as upstream bcm47xx (PREEMPT_NONE=y, TINY_RCU=y)" bash -c 'grep -q "^CONFIG_PREEMPT_NONE=y" "$1" && grep -q "^CONFIG_TINY_RCU=y" "$1" && ! grep -qE "^CONFIG_(PREEMPT|PREEMPTION)=y" "$1"' _ "$cfg"
   chk "no wireless stack in the kernel" bash -c '! grep -qE "^CONFIG_(CFG80211|MAC80211|B43)=(y|m)" "$1"' _ "$cfg"
 }
 
 case "$STAGE" in
 pre)
-  echo "[pre] patch set is present in the source tree"
-  chk "bcm47xx has the 7.3 testing kernel" grep -q 'KERNEL_TESTING_PATCHVER:=7.3' target/linux/bcm47xx/Makefile
-  chk "bcm47xx config-7.3" test -f target/linux/bcm47xx/config-7.3
-  chk "bcm47xx patches-7.3 (11 patches; b44 209/210 and Huawei E970 830/831 left out)" bash -c '[ "$(ls target/linux/bcm47xx/patches-7.3 | wc -l)" = 11 ]'
-  chk "kernel-7.3 is $KVER" grep -q "LINUX_VERSION-7.3 = .8" target/linux/generic/kernel-7.3
-  chk "linux-7.3.8 hash resolved (no placeholder left)" bash -c 'grep -qE "^LINUX_KERNEL_HASH-7.3.8 = [0-9a-f]{64}$" target/linux/generic/kernel-7.3'
-  chk "generic has backport/pending/hack for 7.3" bash -c 'test -d target/linux/generic/backport-7.3 && test -d target/linux/generic/pending-7.3 && test -d target/linux/generic/hack-7.3'
-  chk "generic MIPS patches present for 7.3 (308 mips32r2_tune, 302 no_branch_likely)" bash -c 'ls target/linux/generic/pending-7.3/308-mips32r2_tune.patch target/linux/generic/pending-7.3/302-mips_no_branch_likely.patch'
-  chk "kernel-build.mk: new 7.3 symbols take their Kconfig default (FAIL_ON_UNCONFIGURED not exported)" bash -c '! grep -q "export FAIL_ON_UNCONFIGURED" include/kernel-build.mk'
+  echo "[pre] source tree"
+  chk "bcm47xx default kernel is 6.18" grep -q '^KERNEL_PATCHVER:=6.18$' target/linux/bcm47xx/Makefile
+  chk "bcm47xx config-6.18 and patches-6.18 (15 patches, all upstream)" bash -c 'test -f target/linux/bcm47xx/config-6.18 && [ "$(ls target/linux/bcm47xx/patches-6.18 | wc -l)" = 15 ]'
+  chk "kernel-6.18 is $KVER" grep -q "^LINUX_VERSION-6.18 = .67$" target/linux/generic/kernel-6.18
+  chk "linux-$KVER hash resolved (no placeholder left)" bash -c 'grep -qE "^LINUX_KERNEL_HASH-6.18.67 = [0-9a-f]{64}$" target/linux/generic/kernel-6.18'
   chk "device profile $DEVICE exists" grep -q "^TARGET_DEVICES += $DEVICE\$" target/linux/bcm47xx/image/mips74k.mk
-  chk "first-boot switch script in files/ with every placeholder filled" bash -c 'test -f files/etc/uci-defaults/99-wrt160n-switch && ! grep -q "@[A-Z_]*@" files/etc/uci-defaults/99-wrt160n-switch'
+  chk "no files/ overlay (stock OpenWrt network config)" bash -c '! test -e files'
   if [ -f .config ]; then
     echo "[pre] .config after defconfig"
-    chk "testing kernel selected" grep -q "^CONFIG_TESTING_KERNEL=y" .config
+    chk "default kernel (no testing kernel)" bash -c '! grep -q "^CONFIG_TESTING_KERNEL=y" .config'
     chk "target bcm47xx/mips74k, device $DEVICE" grep -q "^CONFIG_TARGET_bcm47xx_mips74k_DEVICE_${DEVICE}=y" .config
     chk "kernel extras off (MPTCP, multicast routing, SEG6, L3 master)" bash -c '! grep -qE "^CONFIG_KERNEL_(MPTCP|IP_MROUTE|IPV6_MROUTE|IPV6_SEG6_LWTUNNEL|NET_L3_MASTER_DEV)=y" .config'
     for p in $WANT; do chk "package $p selected" grep -q "^CONFIG_PACKAGE_${p}=y" .config; done
@@ -134,7 +129,7 @@ post)
     for p in $WANT; do chk "manifest has $p" grep -q "^${p} - " "$man"; done
     for p in $NOT_WANTED; do chk "manifest has NO $p" bash -c '! grep -q "^$1 - " "$2"' _ "$p" "$man"; done
     if [ "$LUCI" = 1 ]; then for p in $LUCI_WANT; do chk "manifest has $p" grep -q "^${p} - " "$man"; done; fi
-    chk "kernel in manifest is 7.3" grep -q '^kernel - 7\.3' "$man"
+    chk "kernel in manifest is $KVER" grep -q "^kernel - $KVER" "$man"
     echo "  info  $(grep '^kernel - ' "$man")"
     echo "  info  $(grep -c ' - ' "$man") packages in image"
   else
@@ -145,7 +140,6 @@ post)
   root=$(ls -d build_dir/target-*/root-bcm47xx 2>/dev/null | head -1)
   if [ -n "$root" ]; then
     echo "[post] rootfs contents ($root) - warnings only"
-    soft "first-boot switch script in the rootfs" test -f "$root/etc/uci-defaults/99-wrt160n-switch"
     soft "swconfig"                 test -x "$root/sbin/swconfig"
     soft "nvram tool"               test -x "$root/usr/sbin/nvram"
     soft "otrx (sysupgrade)"        test -x "$root/usr/bin/otrx"
