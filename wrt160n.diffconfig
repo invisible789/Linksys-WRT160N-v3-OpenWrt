@@ -26,28 +26,22 @@
 # CONFIG_PACKAGE_libustream-mbedtls is not set
 # CONFIG_PACKAGE_ca-bundle is not set
 
-# ---- kernel size (the options OpenWrt turns off itself for SMALL_FLASH targets; bcm47xx does not set small_flash)
+# ---- kernel size: the options OpenWrt turns off itself for SMALL_FLASH targets (bcm47xx does not set small_flash).
+# CGROUPS, NAMESPACES, MAGIC_SYSRQ, DEBUG_FS, IP(V6)_MROUTE and SECCOMP (USE_SECCOMP) stay at OpenWrt defaults (on even for
+# small flash), so the kernel/procd combination is the one OpenWrt itself ships.
 CONFIG_KERNEL_CC_OPTIMIZE_FOR_SIZE=y
 CONFIG_KERNEL_PROC_STRIPPED=y
 # CONFIG_KERNEL_KALLSYMS is not set
 # CONFIG_KERNEL_DEBUG_INFO is not set
-# CONFIG_KERNEL_DEBUG_FS is not set
 # CONFIG_KERNEL_SWAP is not set
 # CONFIG_KERNEL_AIO is not set
 # CONFIG_KERNEL_FHANDLE is not set
-# CONFIG_KERNEL_MAGIC_SYSRQ is not set
 # CONFIG_KERNEL_ELF_CORE is not set
 # CONFIG_KERNEL_KEYS is not set
-# CONFIG_KERNEL_CGROUPS is not set
-# CONFIG_KERNEL_NAMESPACES is not set
 # CONFIG_KERNEL_POSIX_MQUEUE is not set
-# CONFIG_USE_SECCOMP is not set
-# CONFIG_KERNEL_SECCOMP is not set
 # CONFIG_KERNEL_PERF_EVENTS is not set
 # CONFIG_KERNEL_FTRACE is not set
 # CONFIG_KERNEL_IO_URING is not set
 # CONFIG_KERNEL_MPTCP is not set
-# CONFIG_KERNEL_IP_MROUTE is not set
-# CONFIG_KERNEL_IPV6_MROUTE is not set
 # CONFIG_KERNEL_IPV6_SEG6_LWTUNNEL is not set
 # CONFIG_KERNEL_NET_L3_MASTER_DEV is not set

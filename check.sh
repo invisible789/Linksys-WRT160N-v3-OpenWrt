@@ -66,7 +66,8 @@ kernel_cfg_checks() {
   chk "kernel .config is for $KVER (mips)" grep -q "^# Linux/mips $KVER Kernel Configuration" "$cfg"
   for s in $KCRIT; do chk "CONFIG_$s=y" grep -q "^CONFIG_$s=y" "$cfg"; done
   chk "SSB off on mips74k (BCM4716 is bcma only)" bash -c '! grep -q "^CONFIG_SSB=y" "$1"' _ "$cfg"
-  chk "no MPTCP / multicast routing in the kernel" bash -c '! grep -qE "^CONFIG_(MPTCP|IP_MROUTE|IPV6_MROUTE)=y" "$1"' _ "$cfg"
+  chk "no MPTCP in the kernel (OpenWrt small-flash default)" bash -c '! grep -qE "^CONFIG_MPTCP=y" "$1"' _ "$cfg"
+  chk "CGROUPS, NAMESPACES, SECCOMP on (OpenWrt defaults kept for procd)" bash -c 'grep -q "^CONFIG_CGROUPS=y" "$1" && grep -q "^CONFIG_NAMESPACES=y" "$1" && grep -q "^CONFIG_SECCOMP=y" "$1"' _ "$cfg"
   chk "no kallsyms (size)" bash -c '! grep -q "^CONFIG_KALLSYMS=y" "$1"' _ "$cfg"
   chk "optimized for size (-Os)" grep -q '^CONFIG_CC_OPTIMIZE_FOR_SIZE=y' "$cfg"
   chk "non-preemptible kernel as upstream bcm47xx (PREEMPT_NONE=y, TINY_RCU=y)" bash -c 'grep -q "^CONFIG_PREEMPT_NONE=y" "$1" && grep -q "^CONFIG_TINY_RCU=y" "$1" && ! grep -qE "^CONFIG_(PREEMPT|PREEMPTION)=y" "$1"' _ "$cfg"
@@ -87,7 +88,8 @@ pre)
     echo "[pre] .config after defconfig"
     chk "default kernel (no testing kernel)" bash -c '! grep -q "^CONFIG_TESTING_KERNEL=y" .config'
     chk "target bcm47xx/mips74k, device $DEVICE" grep -q "^CONFIG_TARGET_bcm47xx_mips74k_DEVICE_${DEVICE}=y" .config
-    chk "kernel extras off (MPTCP, multicast routing, SEG6, L3 master)" bash -c '! grep -qE "^CONFIG_KERNEL_(MPTCP|IP_MROUTE|IPV6_MROUTE|IPV6_SEG6_LWTUNNEL|NET_L3_MASTER_DEV)=y" .config'
+    chk "small-flash kernel extras off (MPTCP, SEG6, L3 master)" bash -c '! grep -qE "^CONFIG_KERNEL_(MPTCP|IPV6_SEG6_LWTUNNEL|NET_L3_MASTER_DEV)=y" .config'
+    chk "OpenWrt defaults kept: KERNEL_CGROUPS, KERNEL_NAMESPACES, KERNEL_SECCOMP" bash -c 'grep -q "^CONFIG_KERNEL_CGROUPS=y" .config && grep -q "^CONFIG_KERNEL_NAMESPACES=y" .config && grep -q "^CONFIG_KERNEL_SECCOMP=y" .config'
     for p in $WANT; do chk "package $p selected" grep -q "^CONFIG_PACKAGE_${p}=y" .config; done
     for p in $NOT_WANTED; do chk "package $p NOT selected" bash -c '! grep -q "^CONFIG_PACKAGE_$1=y" .config' _ "$p"; done
     if [ "$LUCI" = 1 ]; then for p in $LUCI_WANT; do chk "LuCI: $p selected" grep -q "^CONFIG_PACKAGE_${p}=y" .config; done; fi
