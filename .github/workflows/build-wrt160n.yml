@@ -333,12 +333,18 @@ jobs:
         run: |
           mkdir -p ../out
           t=bin/targets/bcm47xx/mips74k
-          find "$t" -maxdepth 1 -type f \( -name "*linksys_wrt160n-v3*" \) -exec cp -v {} ../out/ \;
-          cp -v "$t"/SHA256SUMS.wrt160n ../out/ 2>/dev/null || true
+          if grep -q 'ALL CHECKS PASSED (post)' ../post-check.log 2>/dev/null; then
+            find "$t" -maxdepth 1 -type f \( -name "*linksys_wrt160n-v3*" \) -exec cp -v {} ../out/ \;
+            cp -v "$t"/SHA256SUMS.wrt160n ../out/ 2>/dev/null || true
+          else
+            # post-build checks failed (e.g. image too big for the flash): upload logs and manifest only, never the image
+            find "$t" -maxdepth 1 -type f -name "*linksys_wrt160n-v3*.manifest" -exec cp -v {} ../out/ \;
+            echo "post-build checks failed: image NOT included" | tee ../out/NO-IMAGE-post-checks-failed.txt
+          fi
           cp .config ../out/build.config
           kcfg=$(ls build_dir/target-*/linux-bcm47xx_mips74k/linux-6.18.*/.config 2>/dev/null | head -1)
           if [ -n "$kcfg" ]; then cp "$kcfg" ../out/kernel.config; fi
-          for f in pre-check.log cfg-check.log post-check.log sources.txt selected-packages.txt resolved.diffconfig new-kernel-symbols.txt dropped-kernel-symbols.txt; do
+          for f in pre-check.log cfg-check.log post-check.log package-sizes.txt sources.txt selected-packages.txt resolved.diffconfig new-kernel-symbols.txt dropped-kernel-symbols.txt; do
             cp "../$f" ../out/ 2>/dev/null || true
           done
           cp ../bundle/pins.env ../out/
@@ -379,7 +385,7 @@ jobs:
         if: ${{ always() }}
         run: |
           rm -rf /tmp/ci-logs && mkdir -p /tmp/ci-logs
-          for f in sources.txt selected-packages.txt resolved.diffconfig new-kernel-symbols.txt dropped-kernel-symbols.txt kernel-size.txt patch-report.log; do
+          for f in sources.txt selected-packages.txt resolved.diffconfig new-kernel-symbols.txt dropped-kernel-symbols.txt kernel-size.txt patch-report.log package-sizes.txt; do
             if [ -f "$f" ]; then cp "$f" "/tmp/ci-logs/$f"; fi
           done
           for f in pre-check.log tools-install.log toolchain-install.log download.log dl-tiny.log kernel-prepare.log src-check.log \

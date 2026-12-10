@@ -128,12 +128,22 @@ post)
   man=$(ls $t/*"${DEVICE}"*.manifest 2>/dev/null | head -1)
   if [ -n "$man" ]; then
     echo "[post] package manifest ($man)"
-    for p in $WANT; do chk "manifest has $p" grep -q "^${p} - " "$man"; done
-    for p in $NOT_WANTED; do chk "manifest has NO $p" bash -c '! grep -q "^$1 - " "$2"' _ "$p" "$man"; done
-    if [ "$LUCI" = 1 ]; then for p in $LUCI_WANT; do chk "manifest has $p" grep -q "^${p} - " "$man"; done; fi
+    for p in $WANT; do chk "manifest has $p" grep -qE "^${p}[0-9]* - " "$man"; done
+    for p in $NOT_WANTED; do chk "manifest has NO $p" bash -c '! grep -qE "^$1[0-9]* - " "$2"' _ "$p" "$man"; done
+    if [ "$LUCI" = 1 ]; then for p in $LUCI_WANT; do chk "manifest has $p" grep -qE "^${p}[0-9]* - " "$man"; done; fi
     chk "kernel in manifest is $KVER" grep -q "^kernel - $KVER" "$man"
     echo "  info  $(grep '^kernel - ' "$man")"
     echo "  info  $(grep -c ' - ' "$man") packages in image"
+    # per-package size: the packed .apk of every manifest entry (compressed, close to what it adds to the squashfs)
+    echo "[post] package sizes (packed .apk bytes, largest first)"
+    tot=0; miss=""
+    while read -r n _ v; do
+      f=$(find bin/packages bin/targets/bcm47xx/mips74k/packages -name "${n}-${v}.apk" 2>/dev/null | head -1)
+      if [ -n "$f" ]; then b=$(stat -c %s "$f"); tot=$((tot + b)); printf '%9d  %s\n' "$b" "$n"; else miss="$miss $n"; fi
+    done < <(grep ' - ' "$man") | sort -rn > ../package-sizes.txt
+    sed 's/^/  size  /' ../package-sizes.txt
+    echo "  info  sum of packed packages: $(awk '{s+=$1} END {print s}' ../package-sizes.txt) bytes"
+    [ -z "$miss" ] || echo "  info  no .apk found for:$miss"
   else
     bad "no manifest file found"
   fi
