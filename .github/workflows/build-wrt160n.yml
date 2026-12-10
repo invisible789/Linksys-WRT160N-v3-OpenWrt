@@ -385,7 +385,7 @@ jobs:
         if: ${{ always() }}
         run: |
           rm -rf /tmp/ci-logs && mkdir -p /tmp/ci-logs
-          for f in sources.txt selected-packages.txt resolved.diffconfig new-kernel-symbols.txt dropped-kernel-symbols.txt kernel-size.txt patch-report.log package-sizes.txt; do
+          for f in sources.txt selected-packages.txt resolved.diffconfig new-kernel-symbols.txt dropped-kernel-symbols.txt kernel-size.txt patch-report.log package-sizes.txt verify-image.log; do
             if [ -f "$f" ]; then cp "$f" "/tmp/ci-logs/$f"; fi
           done
           for f in pre-check.log tools-install.log toolchain-install.log download.log dl-tiny.log kernel-prepare.log src-check.log \

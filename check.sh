@@ -116,11 +116,13 @@ post)
     sz=$(stat -c %s "$img"); trx=$((sz - 32))
     chk "TRX magic HDR0 after the 32-byte Linksys header" bash -c '[ "$(dd if="$1" bs=1 skip=32 count=4 2>/dev/null)" = HDR0 ]' _ "$img"
     chk "TRX fits the flash: $trx <= $TRX_MAX bytes ($(( (TRX_MAX - trx) / 1024 )) KiB left)" test "$trx" -le "$TRX_MAX"
-    used=$(( (trx + ERASE - 1) / ERASE ))
-    free=$(( TRX_MAX / ERASE - used ))
-    echo "  info  image $sz bytes, TRX $trx bytes = $used of $((TRX_MAX / ERASE)) erase blocks; free for the jffs2 overlay: $free blocks ($((free * 64)) KiB)"
-    if [ "$free" -ge "$JFFS2_MIN_BLOCKS" ]; then ok "jffs2 overlay has >= $JFFS2_MIN_BLOCKS blocks (settings survive a reboot)"
-    else warn "only $free free blocks: the overlay will likely be RAM-only: settings made after boot are lost on reboot"; fi
+    # overlay size / boot path: verify-image.py (rootfs_data starts at the deadc0de mark right after the squashfs; the padjffs2
+    # padding behind it is inside the TRX but becomes overlay space)
+    vi="$(dirname "$0")/verify-image.py"
+    if [ -f "$vi" ]; then
+      if python3 "$vi" "$img" | sed 's/^/  /' | tee ../verify-image.log | grep -E 'FAIL|rootfs_data|decompressed kernel ends|IMAGE CHECK'; then :; fi
+      chk "verify-image.py: boot path and overlay checks" grep -q 'ALL IMAGE CHECKS PASSED' ../verify-image.log
+    fi
     (cd "$t" && sha256sum "$(basename "$img")" > SHA256SUMS.wrt160n && echo "  info  $(cat SHA256SUMS.wrt160n)")
   else
     bad "no *${DEVICE}*squashfs*.bin in $t"

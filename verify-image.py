@@ -43,9 +43,6 @@ raw = zlib.crc32(trx[12:length]) ^ 0xFFFFFFFF
 chk(crc == raw, f"TRX CRC32 0x{crc:08x} matches the data (CFE rejects the image otherwise)")
 info(f"flags/version 0x{flags_ver:08x}, offsets {[hex(o) for o in offs]}")
 chk(length <= FLASH_TRX_MAX, f"TRX {length} <= {FLASH_TRX_MAX} bytes")
-used = -(-length // ERASE); free = FLASH_TRX_MAX // ERASE - used
-chk(free >= JFFS2_MIN_BLOCKS, f"{free} erase blocks ({free*64} KiB) left for the jffs2 overlay (>= {JFFS2_MIN_BLOCKS})")
-
 print("[partition 0: loader.gz, run by CFE]")
 p0 = trx[offs[0]:offs[1]]
 chk(p0[:2] == b"\x1f\x8b", "gzip magic")
@@ -85,11 +82,17 @@ info(f"block size {bsize}, {inodes} inodes, bytes_used {bytes_used}")
 dc = trx.find(b"\xde\xad\xc0\xde", offs[2] + bytes_used)
 chk(dc >= 0, f"deadc0de jffs2 marker present at TRX offset 0x{dc:x}")
 if dc >= 0:
-    tail = trx[dc + 4:length]
-    chk(len(tail) < 4096 and tail.strip(b"\x00") == b"",
-        f"after the marker only {len(tail)} bytes of zero padding (trx rounds the end to 4 KiB; the first-boot jffs2 format erases that block)")
-    chk((0x40000 + dc) % ERASE == 0, f"marker is erase-block aligned in flash (0x{0x40000 + dc:x}); the overlay starts there")
-
+    # after the marker: padjffs2 padding (0xff, with more deadc0de marks at 4/8/16/64/128/256 KiB boundaries) and the trx 4 KiB
+    # rounding; all of it lies inside rootfs_data and is erased when mount_root formats the overlay on first boot
+    tail = bytearray(trx[dc + 4:length]); marks = 0
+    i = tail.find(b"\xde\xad\xc0\xde")
+    while i >= 0:
+        chk((dc + 4 + i) % 4096 == 0, f"extra deadc0de mark at TRX 0x{dc + 4 + i:x} is 4 KiB aligned"); marks += 1
+        tail[i:i + 4] = b"\xff" * 4; i = tail.find(b"\xde\xad\xc0\xde", i + 4)
+    chk(set(tail) <= {0x00, 0xff}, f"{len(tail)} bytes after the marker are only padding (0xff/0x00) plus {marks} more aligned marks")
+    ov_start = 0x40000 + dc; ov_end = 0x40000 + FLASH_TRX_MAX
+    blocks = (ov_end - ov_start) // ERASE
+    chk(blocks >= JFFS2_MIN_BLOCKS, f"rootfs_data (jffs2 overlay) 0x{ov_start:x}-0x{ov_end:x}: {blocks} erase blocks, {blocks * 64} KiB (>= {JFFS2_MIN_BLOCKS})")
 if len(sys.argv) > 2:
     print("[rootfs contents]")
     open("/tmp/rootfs.sqsh", "wb").write(p2[:bytes_used])
