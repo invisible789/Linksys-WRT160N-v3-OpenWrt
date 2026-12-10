@@ -1,9 +1,9 @@
-name: Build Linksys WRT160N v3 (OpenWrt, kernel 6.18, wired only)
+name: Build Linksys WRT160N v3 (OpenWrt, kernel 6.18, no Wi-Fi)
 
 # Linksys WRT160N v3 (bcm47xx/mips74k: BCM4716, BCM5325E switch, 4 MiB flash, 32 MiB RAM) image on OpenWrt's default bcm47xx
 # kernel 6.18 (OpenWrt main pinned in pins.env; patches/01 moves 6.18.66 to 6.18.67, hash from kernel.org's signed sha256sums.asc).
-# Stock OpenWrt network config (lan/wan from board detection). No Wi-Fi, firewall, DHCP/DNS server, NAT or package manager
-# (wrt160n.diffconfig). Run from the Actions tab. No secrets are used.
+# Stock OpenWrt: network config from board detection and all default packages (dnsmasq, firewall4, odhcpd, ppp, ustp, apk...).
+# Only Wi-Fi (b43/wpad) is left out (wrt160n.diffconfig). Run from the Actions tab. No secrets are used.
 #
 # dry_run = true : sources, patch, defconfig, pre-checks, host tools, all source downloads (hash-checked), kernel prepare (every patch
 #                  really applied), kernel source checks, kernel configure + symbol reports, kernel config checks, then a REAL kernel
@@ -18,7 +18,7 @@ on:
         default: true
         type: boolean
       luci:
-        description: "Add a minimal LuCI (uhttpd + admin-full + bootstrap, no firewall/package-manager pages). Only if it fits."
+        description: "Add a minimal LuCI (uhttpd + admin-full + bootstrap). Only if it fits."
         default: false
         type: boolean
 

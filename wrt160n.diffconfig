@@ -1,5 +1,6 @@
 # Linksys WRT160N v3 (bcm47xx/mips74k, BCM4716 + BCM5325E, 4 MiB flash / 32 MiB RAM) on OpenWrt's default bcm47xx kernel 6.18.
-# Stock OpenWrt port layout (lan/wan from board detection), but no Wi-Fi, firewall, DHCP/DNS server, NAT or package manager.
+# Stock OpenWrt: lan/wan from board detection and all default packages (dnsmasq, firewall4/nftables, odhcpd/odhcp6c, ppp/pppoe,
+# ustp, apk, uclient-fetch, ca-bundle). Only Wi-Fi is left out.
 # IPv6 stays in the kernel: OpenWrt's IPV6 is def_bool y (not selectable); only its optional extras are turned off below.
 # The flash budget is 0x3B0000 bytes (3776 KiB) for the whole TRX; check.sh post enforces it.
 # Target and device lines are added by the workflow.
@@ -7,23 +8,6 @@
 # ---- Wi-Fi off (BCM4716 radio: b43 only, not used)
 # CONFIG_PACKAGE_kmod-b43 is not set
 # CONFIG_PACKAGE_wpad-basic-mbedtls is not set
-
-# ---- router defaults off (DEFAULT_PACKAGES.router)
-# CONFIG_PACKAGE_dnsmasq is not set
-# CONFIG_PACKAGE_firewall4 is not set
-# CONFIG_PACKAGE_nftables is not set
-# CONFIG_PACKAGE_kmod-nft-offload is not set
-# CONFIG_PACKAGE_odhcp6c is not set
-# CONFIG_PACKAGE_odhcpd-ipv6only is not set
-# CONFIG_PACKAGE_ppp is not set
-# CONFIG_PACKAGE_ppp-mod-pppoe is not set
-# CONFIG_PACKAGE_ustp is not set
-
-# ---- no HTTPS client / package manager (saves libmbedtls + apk)
-# CONFIG_PACKAGE_apk-mbedtls is not set
-# CONFIG_PACKAGE_uclient-fetch is not set
-# CONFIG_PACKAGE_libustream-mbedtls is not set
-# CONFIG_PACKAGE_ca-bundle is not set
 
 # ---- kernel size (the options OpenWrt turns off itself for SMALL_FLASH targets; bcm47xx does not set small_flash)
 CONFIG_KERNEL_CC_OPTIMIZE_FOR_SIZE=y
