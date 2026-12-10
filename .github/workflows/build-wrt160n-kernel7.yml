@@ -220,7 +220,7 @@ jobs:
         working-directory: openwrt
         run: |
           set -o pipefail
-          make target/linux/download target/linux/prepare V=s 2>&1 | tee ../kernel-prepare.log | tail -n 30
+          make target/linux/download target/linux/prepare V=s 2>&1 | tee ../kernel-prepare.log | tail -n 30 || true   # a failure is detected from the log below, so the patch report can run
           if grep -E 'Hunk #[0-9]+ FAILED|Reversed \(or previously applied\)|can.t find file to patch|Patch failed|saving rejects' ../kernel-prepare.log; then
             # report every bcm47xx patch after the failed one too (dry run against the partly patched tree), plus the rejects
             # and the source around each failed hunk, so one run shows everything that needs rebasing
@@ -242,8 +242,8 @@ jobs:
               for p in target/linux/bcm47xx/patches-7.3/*.patch; do
                 b=$(basename "$p"); [ "$b" = "$failed" ] && after=1
                 [ $after = 1 ] || continue
-                if [ "$b" = "$failed" ]; then hunks=$(awk '/^patching file /{f=$3} /FAILED at/{l=$NF; sub(/\.$/,"",l); print f, l}' ../kernel-prepare.log | tail -n 20)
-                else hunks=$(patch -d "$KD" -p1 --dry-run -f < "$p" 2>&1 | awk '/^patching file /{f=$3} /FAILED at/{l=$NF; sub(/\.$/,"",l); print f, l}'); fi
+                if [ "$b" = "$failed" ]; then hunks=$(awk '/^(patching|checking) file /{f=$3} /FAILED at/{l=$NF; sub(/\.$/,"",l); print f, l}' ../kernel-prepare.log | tail -n 20 || true)
+                else hunks=$(patch -d "$KD" -p1 --dry-run -f < "$p" 2>&1 | awk '/^(patching|checking) file /{f=$3} /FAILED at/{l=$NF; sub(/\.$/,"",l); print f, l}' || true); fi
                 echo "$hunks" | while read -r f l; do
                   [ -n "$f" ] || continue
                   [ -f "$KD/$f" ] || continue
@@ -251,7 +251,8 @@ jobs:
                   s=$(( l > 40 ? l - 40 : 1 )); sed -n "${s},$(( l + 60 ))p" "$KD/$f" | nl -ba -v "$s"
                 done
               done
-            } 2>&1 | tee ../patch-report.log | head -n 400
+            } > ../patch-report.log 2>&1 || true
+            head -n 400 ../patch-report.log
             echo "KERNEL PATCH FAILURES - do not build"; exit 1
           fi
           echo "--- patches applied with fuzz/offset (informational):"

@@ -77,7 +77,7 @@ pre)
   echo "[pre] patch set is present in the source tree"
   chk "bcm47xx has the 7.3 testing kernel" grep -q 'KERNEL_TESTING_PATCHVER:=7.3' target/linux/bcm47xx/Makefile
   chk "bcm47xx config-7.3" test -f target/linux/bcm47xx/config-7.3
-  chk "bcm47xx patches-7.3 (13 patches; b44 209/210 left out)" bash -c '[ "$(ls target/linux/bcm47xx/patches-7.3 | wc -l)" = 13 ]'
+  chk "bcm47xx patches-7.3 (11 patches; b44 209/210 and Huawei E970 830/831 left out)" bash -c '[ "$(ls target/linux/bcm47xx/patches-7.3 | wc -l)" = 11 ]'
   chk "kernel-7.3 is $KVER" grep -q "LINUX_VERSION-7.3 = .8" target/linux/generic/kernel-7.3
   chk "linux-7.3.8 hash resolved (no placeholder left)" bash -c 'grep -qE "^LINUX_KERNEL_HASH-7.3.8 = [0-9a-f]{64}$" target/linux/generic/kernel-7.3'
   chk "generic has backport/pending/hack for 7.3" bash -c 'test -d target/linux/generic/backport-7.3 && test -d target/linux/generic/pending-7.3 && test -d target/linux/generic/hack-7.3'
