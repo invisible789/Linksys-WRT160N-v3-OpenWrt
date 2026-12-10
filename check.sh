@@ -106,6 +106,11 @@ post)
   echo "[post] build output"
   t=bin/targets/bcm47xx/mips74k
   img=$(ls $t/*"${DEVICE}"*squashfs*.bin 2>/dev/null | head -1)
+  # component sizes first, so they are in the log even when the image is missing or too big
+  k=$(ls build_dir/target-*/linux-bcm47xx_mips74k/vmlinux.lzma 2>/dev/null | head -1)
+  r=$(ls build_dir/target-*/linux-bcm47xx_mips74k/root.squashfs* 2>/dev/null | head -1)
+  [ -n "$k" ] && echo "  info  kernel vmlinux.lzma: $(stat -c %s "$k") bytes"
+  [ -n "$r" ] && echo "  info  $(basename "$r"): $(stat -c %s "$r") bytes"
   if [ -n "$img" ]; then
     ok "image: $img"
     sz=$(stat -c %s "$img"); trx=$((sz - 32))
@@ -115,11 +120,7 @@ post)
     free=$(( TRX_MAX / ERASE - used ))
     echo "  info  image $sz bytes, TRX $trx bytes = $used of $((TRX_MAX / ERASE)) erase blocks; free for the jffs2 overlay: $free blocks ($((free * 64)) KiB)"
     if [ "$free" -ge "$JFFS2_MIN_BLOCKS" ]; then ok "jffs2 overlay has >= $JFFS2_MIN_BLOCKS blocks (settings survive a reboot)"
-    else warn "only $free free blocks: the overlay will likely be RAM-only, settings made after boot are lost on reboot (the baked-in first-boot config still applies every boot)"; fi
-    k=$(ls build_dir/target-*/linux-bcm47xx_mips74k/vmlinux.lzma 2>/dev/null | head -1)
-    r=$(ls build_dir/target-*/linux-bcm47xx_mips74k/root.squashfs 2>/dev/null | head -1)
-    [ -n "$k" ] && echo "  info  kernel vmlinux.lzma: $(stat -c %s "$k") bytes"
-    [ -n "$r" ] && echo "  info  root.squashfs: $(stat -c %s "$r") bytes"
+    else warn "only $free free blocks: the overlay will likely be RAM-only: settings made after boot are lost on reboot"; fi
     (cd "$t" && sha256sum "$(basename "$img")" > SHA256SUMS.wrt160n && echo "  info  $(cat SHA256SUMS.wrt160n)")
   else
     bad "no *${DEVICE}*squashfs*.bin in $t"
