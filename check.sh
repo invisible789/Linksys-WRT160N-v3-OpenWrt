@@ -21,8 +21,8 @@ TRX_MAX=$((0x3B0000))   # 3866624 bytes = 3776 KiB
 ERASE=$((0x10000))
 JFFS2_MIN_BLOCKS=5      # below this the jffs2 overlay is not usable and OpenWrt falls back to a RAM overlay (settings not kept)
 
-WANT="base-files busybox dropbear netifd uci procd fstools logd mtd swconfig nvram otrx kmod-gpio-button-hotplug kmod-leds-gpio dnsmasq firewall4 nftables-json kmod-nft-offload odhcp6c odhcpd-ipv6only ppp ppp-mod-pppoe ustp apk-mbedtls uclient-fetch libustream-mbedtls ca-bundle"
-NOT_WANTED="kmod-b43 kmod-mac80211 kmod-cfg80211 wpad-basic-mbedtls hostapd-common"
+WANT="base-files busybox dropbear netifd uci procd fstools logd mtd swconfig nvram otrx kmod-gpio-button-hotplug kmod-leds-gpio"
+NOT_WANTED="kmod-b43 kmod-mac80211 kmod-cfg80211 wpad-basic-mbedtls hostapd-common dnsmasq firewall4 nftables-json kmod-nft-core kmod-nft-offload odhcp6c odhcpd-ipv6only ppp ppp-mod-pppoe ustp apk-mbedtls uclient-fetch libustream-mbedtls ca-bundle libmbedtls"
 LUCI_WANT="luci luci-light luci-base luci-mod-admin-full luci-mod-network luci-mod-status luci-mod-system luci-theme-bootstrap luci-app-firewall luci-app-package-manager luci-proto-ppp luci-proto-ipv6 rpcd rpcd-mod-rrdns uhttpd uhttpd-mod-ubus"
 # Hardware/boot kernel options the WRT160N v3 needs (bcm47xx config-6.18 + mips74k/config-default); must be =y in the final kernel .config.
 KCRIT="BCM47XX BCM47XX_BCMA BCM47XX_NVRAM BCM47XX_SPROM BCM47XX_WDT BCMA BCMA_HOST_SOC BCMA_DRIVER_MIPS BCMA_DRIVER_GPIO BCMA_DRIVER_GMAC_CMN
@@ -156,10 +156,8 @@ post)
     soft "nvram tool"               test -x "$root/usr/sbin/nvram"
     soft "otrx (sysupgrade)"        test -x "$root/usr/bin/otrx"
     soft "dropbear"                 test -x "$root/usr/sbin/dropbear"
-    soft "dnsmasq"                  test -x "$root/usr/sbin/dnsmasq"
-    soft "firewall4"                test -x "$root/sbin/fw4"
-    soft "nft"                      test -x "$root/usr/sbin/nft"
-    soft "apk"                      test -x "$root/usr/bin/apk"
+    soft "NO dnsmasq"               bash -c '! test -e "$1/usr/sbin/dnsmasq"' _ "$root"
+    soft "NO nft/fw4"               bash -c '! test -e "$1/usr/sbin/nft" && ! test -e "$1/sbin/fw4"' _ "$root"
     soft "NO hostapd/wpad"          bash -c '! test -e "$1/usr/sbin/wpad" && ! test -e "$1/usr/sbin/hostapd"' _ "$root"
     soft "NO b43 firmware"          bash -c '! test -d "$1/lib/firmware/b43"' _ "$root"
     if [ "$LUCI" = 1 ]; then soft "uhttpd" test -x "$root/usr/sbin/uhttpd"; fi
