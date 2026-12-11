@@ -1,0 +1,73 @@
+make[2]: Entering directory '/home/runner/work/Linksys-WRT160N-v3-OpenWrt/Linksys-WRT160N-v3-OpenWrt/openwrt/scripts/config'
+make[2]: 'conf' is up to date.
+make[2]: Leaving directory '/home/runner/work/Linksys-WRT160N-v3-OpenWrt/Linksys-WRT160N-v3-OpenWrt/openwrt/scripts/config'
+ make[1] world
+ make[2] package/cleanup
+ make[2] toolchain/compile
+ make[3] -C toolchain/gdb compile
+ make[3] -C toolchain/binutils compile
+ make[3] -C toolchain/fortify-headers compile
+ make[3] -C toolchain/gcc/initial compile
+ make[3] -C toolchain/kernel-headers compile
+ make[3] -C toolchain/musl compile
+ make[3] -C toolchain/gcc/final compile
+ make[2] target/compile
+ make[3] -C target/linux compile
+ make[2] buildinfo
+ make[2] package/compile
+ make[3] diffconfig buildversion feedsversion
+ make[3] -C package/utils/lua host-compile
+ make[3] -C package/libs/ncurses host-compile
+ make[3] -C package/system/fwtool host-compile
+ make[3] -C package/libs/libjson-c host-compile
+ make[4] scripts/config/conf
+ make[3] -C package/system/usign host-compile
+ make[3] -C package/libs/libubox host-compile
+ make[3] -C package/system/ucert host-compile
+ make[3] -C package/system/apk host-compile
+ make[3] -C package/kernel/gpio-button-hotplug compile
+ make[3] -C package/libs/toolchain compile
+ make[3] -C package/libs/libnl-tiny compile
+ make[3] -C package/libs/libjson-c compile
+ make[3] -C package/utils/lua compile
+ make[3] -C package/libs/libffi compile
+ make[3] -C package/libs/libmd compile
+ make[3] -C package/libs/zlib compile
+ make[3] -C package/firmware/linux-firmware compile
+ make[3] -C package/libs/libsepol compile
+ make[3] -C package/libs/musl-fts compile
+ make[3] -C package/system/fwtool compile
+ make[3] -C package/system/openwrt-keyring compile
+ make[3] -C package/network/services/dropbear compile
+ make[3] -C package/libs/openssl compile
+ make[3] -C package/utils/nvram compile
+ make[3] -C package/libs/libubox compile
+ make[3] -C package/libs/pcre2 compile
+ make[3] -C package/utils/jsonfilter compile
+ make[3] -C package/system/usign compile
+ make[3] -C package/system/mtd compile
+ make[3] -C package/system/urngd compile
+ make[3] -C package/system/ubus compile
+ make[3] -C package/system/uci compile
+ make[3] -C package/libs/ncurses compile
+ make[3] -C package/utils/ucode compile
+ make[3] -C package/network/services/odhcpd compile
+ make[3] -C package/network/config/swconfig compile
+ make[3] -C package/libs/libselinux compile
+ make[3] -C package/libs/udebug compile
+ make[3] -C package/network/config/netifd compile
+ make[3] -C package/system/ubox compile
+ make[3] -C package/system/urandom-seed compile
+ make[3] -C package/system/procd compile
+ make[3] -C package/utils/busybox compile
+ make[3] -C package/system/hardware-support compile
+ make[3] -C package/kernel/linux compile
+ make[3] -C package/utils/util-linux compile
+ make[3] -C package/system/fstools compile
+ make[3] -C package/base-files compile
+ make[3] -C package/utils/firmware-utils compile
+ make[2] package/install
+ make[2] target/install
+ make[3] -C target/linux install
+ make[6] -C target/linux/bcm47xx/image/lzma-loader clean install
+ make[2] package/index json_overview_image_info checksum

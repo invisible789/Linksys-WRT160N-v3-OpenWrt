@@ -1,0 +1,36 @@
+[cfg] final kernel .config (build_dir/target-mipsel_74kc_musl/linux-bcm47xx_mips74k/linux-6.18.67/.config)
+  ok    kernel .config is for 6.18.67 (mips)
+  ok    CONFIG_BCM47XX=y
+  ok    CONFIG_BCM47XX_BCMA=y
+  ok    CONFIG_BCM47XX_NVRAM=y
+  ok    CONFIG_BCM47XX_SPROM=y
+  ok    CONFIG_BCM47XX_WDT=y
+  ok    CONFIG_BCMA=y
+  ok    CONFIG_BCMA_HOST_SOC=y
+  ok    CONFIG_BCMA_DRIVER_MIPS=y
+  ok    CONFIG_BCMA_DRIVER_GPIO=y
+  ok    CONFIG_BCMA_DRIVER_GMAC_CMN=y
+  ok    CONFIG_BCMA_SFLASH=y
+  ok    CONFIG_BGMAC=y
+  ok    CONFIG_BGMAC_BCMA=y
+  ok    CONFIG_MTD_BCM47XXSFLASH=y
+  ok    CONFIG_MTD_BCM47XX_PARTS=y
+  ok    CONFIG_MTD_PARSER_TRX=y
+  ok    CONFIG_SWCONFIG=y
+  ok    CONFIG_SWCONFIG_B53=y
+  ok    CONFIG_SWCONFIG_B53_PHY_DRIVER=y
+  ok    CONFIG_CPU_MIPS32_R2=y
+  ok    CONFIG_CPU_LITTLE_ENDIAN=y
+  ok    CONFIG_SERIAL_8250=y
+  ok    CONFIG_SQUASHFS=y
+  ok    CONFIG_JFFS2_FS=y
+  ok    CONFIG_MTD_SPLIT_SQUASHFS_ROOT=y
+  ok    SSB off on mips74k (BCM4716 is bcma only)
+  ok    no MPTCP in the kernel (OpenWrt small-flash default)
+  ok    CGROUPS, NAMESPACES, SECCOMP on (OpenWrt defaults kept for procd)
+  ok    no kallsyms (size)
+  ok    optimized for size (-Os)
+  ok    non-preemptible kernel as upstream bcm47xx (PREEMPT_NONE=y, TINY_RCU=y)
+  ok    no wireless stack in the kernel
+
+ALL CHECKS PASSED (cfg)

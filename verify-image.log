@@ -1,0 +1,37 @@
+  [image] bin/targets/bcm47xx/mips74k/openwrt-bcm47xx-mips74k-linksys_wrt160n-v3-squashfs.bin: 3608608 bytes
+  [linksys header]
+    ok    code pattern b'N150' == b'N150' (what CFE / DD-WRT match for WRT160N v3)
+    info  header bytes 4..12: 000000001a0c0b03
+  [trx]
+    ok    TRX magic HDR0
+    ok    TRX length field 3608576 == bytes after the Linksys header 3608576
+    ok    TRX CRC32 0x42297afb matches the data (CFE rejects the image otherwise)
+    info  flags/version 0x00010000, offsets ['0x1c', '0x8f4', '0x1f4400']
+    ok    TRX 3608576 <= 3866624 bytes
+  [partition 0: loader.gz, run by CFE]
+    ok    gzip magic
+    ok    loader 3752 bytes, fits below the stack at 0x80e00000 when copied to 0x80d00000
+  [partition 1: kernel, decompressed by the loader]
+    ok    offsets[1] = 0x8f4 <= 65536, so the loader takes the kernel from offsets[1]
+    info  LZMA props 0x6d (lc=1 lp=2 pb=2), dict 8388608, header size 0xffffffffffffffff
+    ok    valid LZMA properties byte
+    ok    kernel decompresses: 6728700 bytes
+    ok    decompressed kernel ends at 0x8066bbfc, below the loader at 0x80d00000 (no overwrite while decompressing)
+    ok    kernel fits in 32 MiB RAM
+    ok    kernel banner: Linux version 6.18.67 (runner@ip-10-0-134-166) (mipsel-openwrt-linux-musl-gcc (OpenWrt GCC 15.3.0 toolchain-357d8dbb03) 
+    ok    built-in command line 'noinitrd console=ttyS0,115200'
+  [partition 2: rootfs]
+    ok    squashfs magic (little endian)
+    ok    squashfs 4.0
+    ok    compression id 4 (4 = xz, built into the kernel: SQUASHFS_XZ=y)
+    info  block size 262144, 519 inodes, bytes_used 1236648
+    ok    deadc0de jffs2 marker present at TRX offset 0x330000
+    ok    extra deadc0de mark at TRX 0x331000 is 4 KiB aligned
+    ok    extra deadc0de mark at TRX 0x332000 is 4 KiB aligned
+    ok    extra deadc0de mark at TRX 0x334000 is 4 KiB aligned
+    ok    extra deadc0de mark at TRX 0x340000 is 4 KiB aligned
+    ok    extra deadc0de mark at TRX 0x350000 is 4 KiB aligned
+    ok    extra deadc0de mark at TRX 0x370000 is 4 KiB aligned
+    ok    266236 bytes after the marker are only padding (0xff/0x00) plus 6 more aligned marks
+    ok    rootfs_data (jffs2 overlay) 0x370000-0x3f0000: 8 erase blocks, 512 KiB (>= 5)
+  ALL IMAGE CHECKS PASSED

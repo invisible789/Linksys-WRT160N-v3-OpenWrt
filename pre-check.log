@@ -1,0 +1,52 @@
+[pre] source tree
+  ok    bcm47xx default kernel is 6.18
+  ok    bcm47xx config-6.18 and patches-6.18 (15 patches, all upstream)
+  ok    generic pending-6.18/791 (tg3) removed by patches/02
+  ok    kernel-6.18 is 6.18.67
+  ok    linux-6.18.67 hash resolved (no placeholder left)
+  ok    device profile linksys_wrt160n-v3 exists
+  ok    files/ overlay: uci-defaults/90-wrt160n-switch present, mode 755
+  ok    files/ overlay holds only that script
+  ok    90-wrt160n-switch is valid sh
+[pre] .config after defconfig
+  ok    default kernel (no testing kernel)
+  ok    target bcm47xx/mips74k, device linksys_wrt160n-v3
+  ok    small-flash kernel extras off (MPTCP, SEG6, L3 master)
+  ok    OpenWrt defaults kept: KERNEL_CGROUPS, KERNEL_NAMESPACES, KERNEL_SECCOMP
+  ok    package base-files selected
+  ok    package busybox selected
+  ok    package dropbear selected
+  ok    package netifd selected
+  ok    package uci selected
+  ok    package procd selected
+  ok    package fstools selected
+  ok    package logd selected
+  ok    package mtd selected
+  ok    package swconfig selected
+  ok    package nvram selected
+  ok    package otrx selected
+  ok    package kmod-gpio-button-hotplug selected
+  ok    package kmod-leds-gpio selected
+  ok    package kmod-b43 NOT selected
+  ok    package kmod-mac80211 NOT selected
+  ok    package kmod-cfg80211 NOT selected
+  ok    package wpad-basic-mbedtls NOT selected
+  ok    package hostapd-common NOT selected
+  ok    package dnsmasq NOT selected
+  ok    package firewall4 NOT selected
+  ok    package nftables-json NOT selected
+  ok    package kmod-nft-core NOT selected
+  ok    package kmod-nft-offload NOT selected
+  ok    package odhcp6c NOT selected
+  ok    package odhcpd-ipv6only NOT selected
+  ok    package ppp NOT selected
+  ok    package ppp-mod-pppoe NOT selected
+  ok    package ustp NOT selected
+  ok    package apk-mbedtls NOT selected
+  ok    package uclient-fetch NOT selected
+  ok    package libustream-mbedtls NOT selected
+  ok    package ca-bundle NOT selected
+  ok    package libmbedtls NOT selected
+  info  selected packages: 44
+
+ALL CHECKS PASSED (pre)

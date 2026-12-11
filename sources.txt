@@ -1,0 +1,15 @@
+run 48787339469 dry_run=false luci=0
+openwrt: 645a53a879f58adfc08d6fd6dd1477b75e139077 2026-12-08 ath79: update the clk patches to v7 of the upstream series
+patch: 01-kernel-6.18.67.patch sha256 34fc13c47901c0f0a47b85f021b4c462d63b2d3e732228adc91dd54f3221bbba
+patch: 02-drop-pending-791-tg3-for-6.18.67.patch sha256 f2c87f9de453c6784cc8fd608e1887c230dee6f668be942414f278d2eeef7d16
+gpg: Signature made Sun Dec  6 04:30:16 2026 UTC
+gpg:                using RSA key B8868C80BA62A1FFFAF5FDA9632D3A06589DA6B1
+gpg: Good signature from "Kernel.org checksum autosigner <autosigner@kernel.org>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: B886 8C80 BA62 A1FF FAF5  FDA9 632D 3A06 589D A6B1
+LINUX_VERSION-6.18 = .67
+LINUX_KERNEL_HASH-6.18.67 = 5101aecb9198c8153f6915b5f5186333b8e5f01b7f19ae465f39c14dc3a0a54c
+-rwxr-xr-x 1 runner runner 1687 Dec 11 12:58 files/etc/uci-defaults/90-wrt160n-switch
+CONFIG_LINUX_6_18=y
+CONFIG_IPV6=y

@@ -1,0 +1,154 @@
+[post] build output
+  info  kernel vmlinux.lzma: 2046457 bytes
+  info  root.squashfs: 1236648 bytes
+  ok    image: bin/targets/bcm47xx/mips74k/openwrt-bcm47xx-mips74k-linksys_wrt160n-v3-squashfs.bin
+  ok    TRX magic HDR0 after the 32-byte Linksys header
+  ok    TRX fits the flash: 3608576 <= 3866624 bytes (252 KiB left)
+    ok    decompressed kernel ends at 0x8066bbfc, below the loader at 0x80d00000 (no overwrite while decompressing)
+    ok    rootfs_data (jffs2 overlay) 0x370000-0x3f0000: 8 erase blocks, 512 KiB (>= 5)
+  ALL IMAGE CHECKS PASSED
+  ok    verify-image.py: boot path and overlay checks
+  info  a034b75493c71730b84c670518edcdb609cac7e57b295df85464e24cbd27d65e  openwrt-bcm47xx-mips74k-linksys_wrt160n-v3-squashfs.bin
+[post] package manifest (bin/targets/bcm47xx/mips74k/openwrt-bcm47xx-mips74k-linksys_wrt160n-v3.manifest)
+  ok    manifest has base-files
+  ok    manifest has busybox
+  ok    manifest has dropbear
+  ok    manifest has netifd
+  ok    manifest has uci
+  ok    manifest has procd
+  ok    manifest has fstools
+  ok    manifest has logd
+  ok    manifest has mtd
+  ok    manifest has swconfig
+  ok    manifest has nvram
+  ok    manifest has otrx
+  ok    manifest has kmod-gpio-button-hotplug
+  ok    manifest has kmod-leds-gpio
+  ok    manifest has NO kmod-b43
+  ok    manifest has NO kmod-mac80211
+  ok    manifest has NO kmod-cfg80211
+  ok    manifest has NO wpad-basic-mbedtls
+  ok    manifest has NO hostapd-common
+  ok    manifest has NO dnsmasq
+  ok    manifest has NO firewall4
+  ok    manifest has NO nftables-json
+  ok    manifest has NO kmod-nft-core
+  ok    manifest has NO kmod-nft-offload
+  ok    manifest has NO odhcp6c
+  ok    manifest has NO odhcpd-ipv6only
+  ok    manifest has NO ppp
+  ok    manifest has NO ppp-mod-pppoe
+  ok    manifest has NO ustp
+  ok    manifest has NO apk-mbedtls
+  ok    manifest has NO uclient-fetch
+  ok    manifest has NO libustream-mbedtls
+  ok    manifest has NO ca-bundle
+  ok    manifest has NO libmbedtls
+  ok    kernel in manifest is 6.18.67
+  info  kernel - 6.18.67~6881160dd5c5a88bbf00d88980453ea4-r1
+  info  45 packages in image
+[post] package sizes (packed .apk bytes, largest first)
+  size     354101  libc
+  size     218276  busybox
+  size     138989  dropbear
+  size     107484  netifd
+  size      89196  procd-ujail
+  size      88623  libucode20261009
+  size      64550  procd
+  size      63040  base-files
+  size      39680  libgcc1
+  size      27669  libubox20261127
+  size      26523  libjson-c5
+  size      26308  ucode
+  size      20581  fstools
+  size      16808  ucode-mod-digest
+  size      16488  ucode-mod-ubus
+  size      16372  libuci20250120
+  size      15568  ubox
+  size      13445  ubusd
+  size      13041  libnl-tiny1
+  size      11839  ucode-mod-fs
+  size      11766  libubus20261123
+  size      11422  logd
+  size      10722  mtd
+  size      10579  usign
+  size      10036  ucode-mod-uloop
+  size       9146  urngd
+  size       8978  jsonfilter
+  size       7672  swconfig
+  size       7394  nvram
+  size       7311  ucode-mod-uci
+  size       6913  uci
+  size       6647  jshn
+  size       6584  kmod-gpio-button-hotplug
+  size       6411  ubus
+  size       5740  otrx
+  size       5145  libjson-script20261127
+  size       4504  libblobmsg-json20261127
+  size       4396  libudebug
+  size       4038  fwtool
+  size       3453  kmod-leds-gpio
+  size       2366  kernel
+  size       2120  getrandom
+  size       2110  procd-seccomp
+  size       1530  urandom-seed
+  size       1102  openwrt-keyring
+  info  sum of packed packages: 1526666 bytes
+[src] prepared kernel source (build_dir/target-mipsel_74kc_musl/linux-bcm47xx_mips74k/linux-6.18.67)
+  ok    kernel source is 6.18.67
+  ok    arch/mips/bcm47xx platform code
+  ok    bcma bus driver
+  ok    bcma serial flash (with the OpenWrt small-block table, patch 800)
+  ok    bgmac (BCM4716 GMAC) driver
+  ok    bcm47xxpart MTD parser
+  ok    bcm47xxsflash MTD driver
+  ok    bcm47xx nvram driver
+  ok    b53 swconfig driver (BCM5325E)
+  ok    swconfig core
+  ok    mtdsplit (rootfs_data split)
+[cfg] final kernel .config (build_dir/target-mipsel_74kc_musl/linux-bcm47xx_mips74k/linux-6.18.67/.config)
+  ok    kernel .config is for 6.18.67 (mips)
+  ok    CONFIG_BCM47XX=y
+  ok    CONFIG_BCM47XX_BCMA=y
+  ok    CONFIG_BCM47XX_NVRAM=y
+  ok    CONFIG_BCM47XX_SPROM=y
+  ok    CONFIG_BCM47XX_WDT=y
+  ok    CONFIG_BCMA=y
+  ok    CONFIG_BCMA_HOST_SOC=y
+  ok    CONFIG_BCMA_DRIVER_MIPS=y
+  ok    CONFIG_BCMA_DRIVER_GPIO=y
+  ok    CONFIG_BCMA_DRIVER_GMAC_CMN=y
+  ok    CONFIG_BCMA_SFLASH=y
+  ok    CONFIG_BGMAC=y
+  ok    CONFIG_BGMAC_BCMA=y
+  ok    CONFIG_MTD_BCM47XXSFLASH=y
+  ok    CONFIG_MTD_BCM47XX_PARTS=y
+  ok    CONFIG_MTD_PARSER_TRX=y
+  ok    CONFIG_SWCONFIG=y
+  ok    CONFIG_SWCONFIG_B53=y
+  ok    CONFIG_SWCONFIG_B53_PHY_DRIVER=y
+  ok    CONFIG_CPU_MIPS32_R2=y
+  ok    CONFIG_CPU_LITTLE_ENDIAN=y
+  ok    CONFIG_SERIAL_8250=y
+  ok    CONFIG_SQUASHFS=y
+  ok    CONFIG_JFFS2_FS=y
+  ok    CONFIG_MTD_SPLIT_SQUASHFS_ROOT=y
+  ok    SSB off on mips74k (BCM4716 is bcma only)
+  ok    no MPTCP in the kernel (OpenWrt small-flash default)
+  ok    CGROUPS, NAMESPACES, SECCOMP on (OpenWrt defaults kept for procd)
+  ok    no kallsyms (size)
+  ok    optimized for size (-Os)
+  ok    non-preemptible kernel as upstream bcm47xx (PREEMPT_NONE=y, TINY_RCU=y)
+  ok    no wireless stack in the kernel
+[post] rootfs contents (build_dir/target-mipsel_74kc_musl/root-bcm47xx) - warnings only
+  ok    rootfs: /etc/uci-defaults/90-wrt160n-switch, mode 755
+  ok    swconfig
+  ok    nvram tool
+  ok    otrx (sysupgrade)
+  ok    dropbear
+  ok    NO dnsmasq
+  ok    NO nft/fw4
+  ok    NO hostapd/wpad
+  ok    NO b43 firmware
+
+ALL CHECKS PASSED (post)
