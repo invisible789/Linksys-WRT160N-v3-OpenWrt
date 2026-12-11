@@ -1,0 +1,42 @@
+#!/bin/sh
+# 90-wrt160n-switch - first-boot switch setup for the Linksys WRT160N v3 (dumb AP, wired only).
+#
+# Why: on first boot /etc/board.d/01_network picks the switch layout from the NVRAM keys
+# vlan0ports/vlan1ports/vlan2ports. DD-WRT leaves "vlan1ports=4 3 2 1 5*", which matches none
+# of the known patterns, so OpenWrt logs "Unable to determine network configuration", creates
+# no switch section, and the BCM5325 then forwards only between each port and the CPU, never
+# port to port (devices on the WRT cannot reach the upstream router).
+#
+# What: one untagged VLAN holding every port (0 = Internet port, 1-4 = LAN, 5 = CPU), PVID 1,
+# so all five ports switch in hardware. The CPU port is untagged on purpose: br-lan stays on
+# plain eth0 and no 802.1Q (8021q) support is needed in the kernel.
+#
+# Runs once (uci-defaults is deleted after it exits 0). Does nothing on other boards, or if a
+# switch section already exists (board detection worked, or the settings were kept on upgrade).
+
+grep -q 'WRT160N V3' /tmp/sysinfo/model 2>/dev/null || exit 0
+uci -q show network | grep -q '=switch$' && exit 0
+
+uci -q batch <<'EOF'
+set network.switch0=switch
+set network.switch0.name='switch0'
+set network.switch0.reset='1'
+set network.switch0.enable_vlan='1'
+set network.vlan1=switch_vlan
+set network.vlan1.device='switch0'
+set network.vlan1.vlan='1'
+set network.vlan1.ports='0 1 2 3 4 5'
+EOF
+
+for p in 0 1 2 3 4 5; do
+	uci -q batch <<EOF
+set network.port$p=switch_port
+set network.port$p.device='switch0'
+set network.port$p.port='$p'
+set network.port$p.pvid='1'
+EOF
+done
+
+uci commit network
+logger -t wrt160n-switch "switch0: all ports in untagged VLAN 1 (first-boot default)"
+exit 0

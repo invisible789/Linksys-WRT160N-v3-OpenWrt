@@ -98,6 +98,9 @@ jobs:
             git apply --index --whitespace=nowarn "$p"
             git commit -q -m "vendored: $(basename "$p")"
           done
+          # files/: rootfs overlay (first-boot uci-defaults); modes are kept, the build packs it into the squashfs
+          cp -a ../bundle/files ./files
+          find files -type f -exec ls -l {} \; | tee -a ../sources.txt
 
 
       - name: Feeds (packages + luci, pinned; only when LuCI is wanted)

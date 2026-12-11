@@ -83,7 +83,9 @@ pre)
   chk "kernel-6.18 is $KVER" grep -q "^LINUX_VERSION-6.18 = .67$" target/linux/generic/kernel-6.18
   chk "linux-$KVER hash resolved (no placeholder left)" bash -c 'grep -qE "^LINUX_KERNEL_HASH-6.18.67 = [0-9a-f]{64}$" target/linux/generic/kernel-6.18'
   chk "device profile $DEVICE exists" grep -q "^TARGET_DEVICES += $DEVICE\$" target/linux/bcm47xx/image/mips74k.mk
-  chk "no files/ overlay (stock OpenWrt network config)" bash -c '! test -e files'
+  chk "files/ overlay: uci-defaults/90-wrt160n-switch present, mode 755" bash -c 'test "$(stat -c %a files/etc/uci-defaults/90-wrt160n-switch 2>/dev/null)" = 755'
+  chk "files/ overlay holds only that script" bash -c '[ "$(find files -type f | wc -l)" = 1 ]'
+  chk "90-wrt160n-switch is valid sh" sh -n files/etc/uci-defaults/90-wrt160n-switch
   if [ -f .config ]; then
     echo "[pre] .config after defconfig"
     chk "default kernel (no testing kernel)" bash -c '! grep -q "^CONFIG_TESTING_KERNEL=y" .config'
@@ -156,6 +158,7 @@ post)
   root=$(ls -d build_dir/target-*/root-bcm47xx 2>/dev/null | head -1)
   if [ -n "$root" ]; then
     echo "[post] rootfs contents ($root) - warnings only"
+    chk "rootfs: /etc/uci-defaults/90-wrt160n-switch, mode 755" bash -c 'test "$(stat -c %a "$1/etc/uci-defaults/90-wrt160n-switch" 2>/dev/null)" = 755' _ "$root"
     soft "swconfig"                 test -x "$root/sbin/swconfig"
     soft "nvram tool"               test -x "$root/usr/sbin/nvram"
     soft "otrx (sysupgrade)"        test -x "$root/usr/bin/otrx"

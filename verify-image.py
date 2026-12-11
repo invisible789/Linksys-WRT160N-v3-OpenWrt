@@ -112,6 +112,11 @@ if len(sys.argv) > 2:
     for m in ["leds-gpio", "gpio-button-hotplug"]:
         hits = [os.path.join(dp, f) for dp, _, fs in os.walk(os.path.join(R, "lib/modules")) for f in fs if f.startswith(m)]
         chk(bool(hits), f"module {m}: {[h[len(R):] for h in hits]}")
+    sw = os.path.join(R, "etc/uci-defaults/90-wrt160n-switch")
+    chk(os.path.isfile(sw) and (os.stat(sw).st_mode & 0o777) == 0o755, "/etc/uci-defaults/90-wrt160n-switch present, mode 755")
+    if os.path.isfile(sw):
+        t = open(sw).read()
+        chk("set network.vlan1.ports='0 1 2 3 4 5'" in t and "WRT160N V3" in t, "switch script: all ports 0-5 in VLAN 1, WRT160N V3 only")
     net = open(os.path.join(R, "etc/board.d/01_network")).read()
     chk("configure_by_vlanports" in net, "board.d/01_network: lan/wan from nvram vlan*ports, fallback lan=eth0 (no boot dependency)")
     for gone in ["usr/sbin/dnsmasq", "sbin/fw4", "usr/sbin/nft", "usr/sbin/odhcpd", "usr/sbin/odhcp6c", "usr/sbin/pppd", "usr/bin/apk"]:
