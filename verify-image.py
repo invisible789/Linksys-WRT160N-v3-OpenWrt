@@ -104,7 +104,8 @@ if len(sys.argv) > 2:
     R = sys.argv[2]
     for p in ["sbin/init", "sbin/procd", "etc/preinit", "lib/preinit", "bin/busybox", "sbin/mount_root", "sbin/netifd",
               "sbin/swconfig", "usr/sbin/nvram", "usr/sbin/dropbear", "etc/inittab", "etc/board.d/01_network", "lib/preinit/01_sysinfo",
-              "lib/upgrade/platform.sh", "sbin/sysupgrade", "usr/bin/otrx"]:
+              "lib/upgrade/platform.sh", "sbin/sysupgrade", "usr/bin/otrx",
+              "lib/netifd/proto/dhcp.sh", "sbin/udhcpc", "usr/share/udhcpc/default.script", "sbin/sysntpd", "sbin/firstboot"]:
         chk(os.path.lexists(os.path.join(R, p)), f"/{p}")
     ld = [f for f in os.listdir(os.path.join(R, "lib")) if f.startswith("ld-musl")]
     chk(bool(ld), f"musl dynamic loader {ld}")
@@ -113,6 +114,10 @@ if len(sys.argv) > 2:
         chk(bool(hits), f"module {m}: {[h[len(R):] for h in hits]}")
     net = open(os.path.join(R, "etc/board.d/01_network")).read()
     chk("configure_by_vlanports" in net, "board.d/01_network: lan/wan from nvram vlan*ports, fallback lan=eth0 (no boot dependency)")
+    for gone in ["usr/sbin/dnsmasq", "sbin/fw4", "usr/sbin/nft", "usr/sbin/odhcpd", "usr/sbin/odhcp6c", "usr/sbin/pppd", "usr/bin/apk"]:
+        chk(not os.path.lexists(os.path.join(R, gone)), f"not in image: /{gone}")
+    init = sorted(os.listdir(os.path.join(R, "etc/init.d")))
+    info(f"init scripts: {' '.join(init)}")
     pw = open(os.path.join(R, "etc/shadow")).read().split("\n")[0] if os.path.exists(os.path.join(R, "etc/shadow")) else ""
     info(f"root shadow entry: {pw[:20]}... (empty password until passwd)")
 
