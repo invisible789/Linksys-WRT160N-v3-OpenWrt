@@ -105,7 +105,7 @@ if len(sys.argv) > 2:
     for p in ["sbin/init", "sbin/procd", "etc/preinit", "lib/preinit", "bin/busybox", "sbin/mount_root", "sbin/netifd",
               "sbin/swconfig", "usr/sbin/nvram", "usr/sbin/dropbear", "etc/inittab", "etc/board.d/01_network", "lib/preinit/01_sysinfo",
               "lib/upgrade/platform.sh", "sbin/sysupgrade", "usr/bin/otrx",
-              "lib/netifd/proto/dhcp.sh", "sbin/udhcpc", "usr/share/udhcpc/default.script", "sbin/sysntpd", "sbin/firstboot"]:
+              "lib/netifd/proto/dhcp.sh", "sbin/udhcpc", "usr/share/udhcpc/default.script", "usr/sbin/ntpd", "sbin/firstboot"]:
         chk(os.path.lexists(os.path.join(R, p)), f"/{p}")
     ld = [f for f in os.listdir(os.path.join(R, "lib")) if f.startswith("ld-musl")]
     chk(bool(ld), f"musl dynamic loader {ld}")
