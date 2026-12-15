@@ -19,6 +19,7 @@ the flash (run 48639100062); with LuCI 5,246,976 bytes, 1348 KiB over (run 48612
 |---|---|
 | `pins.env` | OpenWrt main `14d187f4a3` (2026-12-14, bcm47xx on 6.18.67), packages/LuCI feed commits (feeds only used with `luci=true`) |
 | `patches/01-*` | `kernel-6.18`: 6.18.67 → **6.18.68**; the sha256 placeholder is filled by the workflow from kernel.org's signed `sha256sums.asc`. Drop once OpenWrt main moves to 6.18.68+ (then the build is pure upstream) |
+| `patches/02-*` | Refreshes OpenWrt's generic `backport-6.18/786-01` (phy_detach_internal() helper, v7.4) for 6.18.68, which carries the stable fix "don't require RTNL to detach a PHY from an unregistered netdev" into the moved code. Drop once OpenWrt refreshes it |
 | `files/etc/uci-defaults/90-wrt160n-switch` | First boot only: puts switch ports 0–5 (WAN, LAN 1–4, CPU) in one untagged VLAN 1 (PVID 1), because DD-WRT's leftover NVRAM `vlan1ports=4 3 2 1 5*` makes `01_network` skip the switch setup and the BCM5325 then forwards only port↔CPU. `br-lan` stays on plain `eth0` (no 8021q needed). No-op on other boards or if a switch section exists |
 | `wrt160n.diffconfig` | Minimal package set (Wi-Fi, router services and package manager off), and the kernel size options OpenWrt normally sets only for `small_flash` targets (`-Os`, no kallsyms/debugfs/swap/cgroups/namespaces/seccomp/keys/MPTCP/multicast routing, stripped /proc) |
 | `check.sh` | pre / src / cfg / post checks; `post` fails if the TRX is larger than the flash (0x3B0000 bytes) and reports the room left for the jffs2 overlay |

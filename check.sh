@@ -80,6 +80,7 @@ pre)
   chk "bcm47xx default kernel is 6.18" grep -q '^KERNEL_PATCHVER:=6.18$' target/linux/bcm47xx/Makefile
   chk "bcm47xx config-6.18 and patches-6.18 (15 patches, all upstream)" bash -c 'test -f target/linux/bcm47xx/config-6.18 && [ "$(ls target/linux/bcm47xx/patches-6.18 | wc -l)" = 15 ]'
   chk "generic pending-6.18/791 (tg3) gone (upstream since 6.18.67)" test ! -e target/linux/generic/pending-6.18/791-tg3-Fix-DMA-allocations-on-57766-devices.patch
+  chk "backport 786-01 refreshed for 6.18.68 (patches/02)" grep -q "lockdep_rtnl_is_held() ||" target/linux/generic/backport-6.18/786-01-v7.4-net-phy-add-phy_detach_internal-helper.patch
   chk "kernel-6.18 is $KVER" grep -qx "LINUX_VERSION-6.18 = .${KVER##*.}" target/linux/generic/kernel-6.18
   chk "linux-$KVER hash resolved (no placeholder left)" grep -qE "^LINUX_KERNEL_HASH-${KVER//./\\.} = [0-9a-f]{64}$" target/linux/generic/kernel-6.18
   chk "device profile $DEVICE exists" grep -q "^TARGET_DEVICES += $DEVICE\$" target/linux/bcm47xx/image/mips74k.mk
