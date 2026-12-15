@@ -1,7 +1,7 @@
 # Linksys-WRT160N-v3-OpenWrt
 
 OpenWrt image for the **Linksys WRT160N v3** (bcm47xx/mips74k: BCM4716 @ 300 MHz, BCM5325E 10/100 switch, 4 MiB serial flash,
-32 MiB RAM) on OpenWrt's default bcm47xx kernel **6.18 (6.18.67 LTS)**, built with GitHub Actions from a pinned OpenWrt main commit.
+32 MiB RAM) on OpenWrt's default bcm47xx kernel **6.18 (6.18.68 LTS)**, built with GitHub Actions from a pinned OpenWrt main commit.
 
 The kernel is the one OpenWrt itself uses for bcm47xx: all 15 upstream target patches, upstream `config-6.18`, PREEMPT_NONE/TINY_RCU.
 An earlier Linux 7.3.8 port (git history up to `a5959fa`) was dropped: on 7.3 four bcm47xx patches had to be left out and MIPS no
@@ -17,9 +17,8 @@ the flash (run 48639100062); with LuCI 5,246,976 bytes, 1348 KiB over (run 48612
 
 | File | Purpose |
 |---|---|
-| `pins.env` | OpenWrt main `645a53a879` (2026-12-08, bcm47xx on 6.18.66), packages/LuCI feed commits (feeds only used with `luci=true`) |
-| `patches/01-*` | `kernel-6.18`: 6.18.66 → **6.18.67**; the sha256 placeholder is filled by the workflow from kernel.org's signed `sha256sums.asc` |
-| `patches/02-*` | removes OpenWrt's generic `pending-6.18/791` (tg3 57766 DMA mask), which no longer applies on 6.18.67; tg3 is not built for this device. Drop once OpenWrt moves to 6.18.67+ |
+| `pins.env` | OpenWrt main `14d187f4a3` (2026-12-14, bcm47xx on 6.18.67), packages/LuCI feed commits (feeds only used with `luci=true`) |
+| `patches/01-*` | `kernel-6.18`: 6.18.67 → **6.18.68**; the sha256 placeholder is filled by the workflow from kernel.org's signed `sha256sums.asc`. Drop once OpenWrt main moves to 6.18.68+ (then the build is pure upstream) |
 | `files/etc/uci-defaults/90-wrt160n-switch` | First boot only: puts switch ports 0–5 (WAN, LAN 1–4, CPU) in one untagged VLAN 1 (PVID 1), because DD-WRT's leftover NVRAM `vlan1ports=4 3 2 1 5*` makes `01_network` skip the switch setup and the BCM5325 then forwards only port↔CPU. `br-lan` stays on plain `eth0` (no 8021q needed). No-op on other boards or if a switch section exists |
 | `wrt160n.diffconfig` | Minimal package set (Wi-Fi, router services and package manager off), and the kernel size options OpenWrt normally sets only for `small_flash` targets (`-Os`, no kallsyms/debugfs/swap/cgroups/namespaces/seccomp/keys/MPTCP/multicast routing, stripped /proc) |
 | `check.sh` | pre / src / cfg / post checks; `post` fails if the TRX is larger than the flash (0x3B0000 bytes) and reports the room left for the jffs2 overlay |

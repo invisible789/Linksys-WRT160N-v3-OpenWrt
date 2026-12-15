@@ -1,7 +1,7 @@
 name: Build Linksys WRT160N v3 (OpenWrt, kernel 6.18, minimal wired)
 
 # Linksys WRT160N v3 (bcm47xx/mips74k: BCM4716, BCM5325E switch, 4 MiB flash, 32 MiB RAM) image on OpenWrt's default bcm47xx
-# kernel 6.18 (OpenWrt main pinned in pins.env; patches/01 moves 6.18.66 to 6.18.67, hash from kernel.org's signed sha256sums.asc).
+# kernel 6.18 (OpenWrt main pinned in pins.env; patches/01 moves 6.18.67 to 6.18.68, hash from kernel.org's signed sha256sums.asc).
 # Stock network config from board detection; minimal wired package set: no Wi-Fi, firewall, DHCP/DNS server, PPP, STP daemon or
 # package manager (wrt160n.diffconfig) - all OpenWrt defaults were measured 900 KiB over the flash. Run from the Actions tab. No secrets are used.
 #
@@ -74,8 +74,8 @@ jobs:
           } | tee -a ../sources.txt
           for p in ../bundle/patches/*.patch; do echo "patch: $(basename "$p") sha256 $(sha256sum "$p" | cut -d' ' -f1)" | tee -a ../sources.txt; done
           git apply --index --whitespace=nowarn ../bundle/patches/01-*.patch
-          git commit -q -m "kernel: 6.18.67 (vendored patch, hash filled below)"
-          # Linux 6.18.67 hash: patch 01 carries a placeholder; take the value from kernel.org's signed sha256sums.asc
+          git commit -q -m "kernel: 6.18.68 (vendored patch, hash filled below)"
+          # Linux 6.18.68 hash: patch 01 carries a placeholder; take the value from kernel.org's signed sha256sums.asc
           KV=$(sed -n 's/^LINUX_VERSION-6.18 = \.//p' target/linux/generic/kernel-6.18)
           curl -fsSL --retry 5 -o ../sha256sums.asc https://cdn.kernel.org/pub/linux/kernel/v6.x/sha256sums.asc
           if gpg --batch --auto-key-locate clear,wkd --locate-keys autosigner@kernel.org >/dev/null 2>&1; then
@@ -92,7 +92,7 @@ jobs:
           ! grep -q '@LINUX_' target/linux/generic/kernel-6.18
           git commit -qam "kernel-6.18: linux-6.18.$KV.tar.xz sha256 from kernel.org sha256sums.asc"
           cat target/linux/generic/kernel-6.18 | tee -a ../sources.txt
-          # patches 02+: changes to OpenWrt's kernel patch set that 6.18.67 needs (see each patch header)
+          # patches 02+: changes to OpenWrt's kernel patch set (none at the moment) (see each patch header)
           for p in ../bundle/patches/*.patch; do
             case "$(basename "$p")" in 01-*) continue;; esac
             git apply --index --whitespace=nowarn "$p"
@@ -229,7 +229,7 @@ jobs:
           test -f "$KD/.config" || { echo "kernel .config was not generated"; exit 1; }
           cp "$KD/.config.set" "$KD/.config.newcheck"
           make -C "$KD" ARCH=mips CROSS_COMPILE=mipsel-linux-gnu- KCONFIG_CONFIG=.config.newcheck listnewconfig 2>&1 | grep -E '^CONFIG_' | sort > ../new-kernel-symbols.txt || true
-          echo "kernel symbols new in 6.18.67 that OpenWrt's config does not set: $(wc -l < ../new-kernel-symbols.txt) (they take their Kconfig default)"
+          echo "kernel symbols new in 6.18.68 that OpenWrt's config does not set: $(wc -l < ../new-kernel-symbols.txt) (they take their Kconfig default)"
           head -n 60 ../new-kernel-symbols.txt || true
           grep -E '^CONFIG_[A-Za-z0-9_]+=[ym]$' "$KD/.config.set" | sort -u > ../kernel-wanted.txt
           grep -E '^CONFIG_[A-Za-z0-9_]+=[ym]$' "$KD/.config" | sort -u > ../kernel-final.txt
@@ -295,7 +295,7 @@ jobs:
           echo "cross prefix: $CROSS"
           cp "$KD/.config.set" "$KD/.config.newcheck"
           make -C "$KD" ARCH=mips CROSS_COMPILE="$CROSS" KCONFIG_CONFIG=.config.newcheck listnewconfig 2>&1 | grep -E '^CONFIG_' | sort > ../new-kernel-symbols.txt || true
-          echo "kernel symbols new in 6.18.67 that OpenWrt's config does not set: $(wc -l < ../new-kernel-symbols.txt)"
+          echo "kernel symbols new in 6.18.68 that OpenWrt's config does not set: $(wc -l < ../new-kernel-symbols.txt)"
           (yes '' || true) | make -C "$KD" ARCH=mips CROSS_COMPILE="$CROSS" oldconfig > ../kernel-oldconfig.log 2>&1 || { tail -n 30 ../kernel-oldconfig.log; exit 1; }
           grep -E '^CONFIG_[A-Za-z0-9_]+=[ym]$' "$KD/.config.set" | sort -u > ../kernel-wanted.txt
           grep -E '^CONFIG_[A-Za-z0-9_]+=[ym]$' "$KD/.config" | sort -u > ../kernel-final.txt
