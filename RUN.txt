@@ -1,0 +1,6 @@
+kernel-compile.log lines: 1783
+build.log lines: 73
+pre-check.log: ALL CHECKS PASSED (pre)
+cfg-check.log: ALL CHECKS PASSED (cfg)
+post-check.log: ALL CHECKS PASSED (post)
+run 50398919824 openwrt_sha=4aa9595e80abfc059e810fc72e691522540ccb31 dry_run=false luci=0 job_status=success
