@@ -72,32 +72,33 @@ jobs:
             echo "run ${{ github.run_id }} dry_run=${DRY_RUN} luci=${LUCI}"
             git log -1 --format='openwrt: %H %ad %s' --date=short
           } | tee -a ../sources.txt
-          for p in ../bundle/patches/*.patch; do echo "patch: $(basename "$p") sha256 $(sha256sum "$p" | cut -d' ' -f1)" | tee -a ../sources.txt; done
-          git apply --index --whitespace=nowarn ../bundle/patches/01-*.patch
-          git commit -q -m "kernel: 6.18.68 (vendored patch, hash filled below)"
-          # Linux 6.18.68 hash: patch 01 carries a placeholder; take the value from kernel.org's signed sha256sums.asc
-          KV=$(sed -n 's/^LINUX_VERSION-6.18 = \.//p' target/linux/generic/kernel-6.18)
-          curl -fsSL --retry 5 -o ../sha256sums.asc https://cdn.kernel.org/pub/linux/kernel/v6.x/sha256sums.asc
-          if gpg --batch --auto-key-locate clear,wkd --locate-keys autosigner@kernel.org >/dev/null 2>&1; then
-            gpg --batch --verify ../sha256sums.asc > ../gpg-verify.txt 2>&1 || true
-            cat ../gpg-verify.txt | tee -a ../sources.txt
-            if grep -q 'BAD signature' ../gpg-verify.txt; then echo "BAD signature on sha256sums.asc"; exit 1; fi
-            grep -q 'Good signature' ../gpg-verify.txt || echo "note: signature could not be confirmed (see above); using the TLS-fetched sha256sums.asc" | tee -a ../sources.txt
-          else
-            echo "note: kernel.org signing keys not reachable via WKD; using the TLS-fetched sha256sums.asc unverified" | tee -a ../sources.txt
-          fi
-          H=$(awk -v f="linux-6.18.$KV.tar.xz" '$2==f{print $1}' ../sha256sums.asc)
-          [ ${#H} -eq 64 ] || { echo "no sha256 for linux-6.18.$KV.tar.xz"; exit 1; }
-          sed -i "s/@LINUX_6_18_${KV}_SHA256@/$H/" target/linux/generic/kernel-6.18
-          ! grep -q '@LINUX_' target/linux/generic/kernel-6.18
-          git commit -qam "kernel-6.18: linux-6.18.$KV.tar.xz sha256 from kernel.org sha256sums.asc"
-          cat target/linux/generic/kernel-6.18 | tee -a ../sources.txt
-          # patches 02+: changes to OpenWrt's kernel patch set (none at the moment) (see each patch header)
+          # patches/: optional vendored changes to the OpenWrt tree, applied in name order (none at the moment: the build is
+          # pure upstream). A kernel bump patch may carry a @LINUX_6_18_<n>_SHA256@ placeholder, filled below.
+          shopt -s nullglob
           for p in ../bundle/patches/*.patch; do
-            case "$(basename "$p")" in 01-*) continue;; esac
+            echo "patch: $(basename "$p") sha256 $(sha256sum "$p" | cut -d' ' -f1)" | tee -a ../sources.txt
             git apply --index --whitespace=nowarn "$p"
             git commit -q -m "vendored: $(basename "$p")"
           done
+          [ -n "$(ls ../bundle/patches/*.patch 2>/dev/null)" ] || echo "patches: none (pure upstream OpenWrt)" | tee -a ../sources.txt
+          if grep -q '@LINUX_' target/linux/generic/kernel-6.18; then
+            KV=$(sed -n 's/^LINUX_VERSION-6.18 = \.//p' target/linux/generic/kernel-6.18)
+            curl -fsSL --retry 5 -o ../sha256sums.asc https://cdn.kernel.org/pub/linux/kernel/v6.x/sha256sums.asc
+            if gpg --batch --auto-key-locate clear,wkd --locate-keys autosigner@kernel.org >/dev/null 2>&1; then
+              gpg --batch --verify ../sha256sums.asc > ../gpg-verify.txt 2>&1 || true
+              cat ../gpg-verify.txt | tee -a ../sources.txt
+              if grep -q 'BAD signature' ../gpg-verify.txt; then echo "BAD signature on sha256sums.asc"; exit 1; fi
+              grep -q 'Good signature' ../gpg-verify.txt || echo "note: signature could not be confirmed (see above); using the TLS-fetched sha256sums.asc" | tee -a ../sources.txt
+            else
+              echo "note: kernel.org signing keys not reachable via WKD; using the TLS-fetched sha256sums.asc unverified" | tee -a ../sources.txt
+            fi
+            H=$(awk -v f="linux-6.18.$KV.tar.xz" '$2==f{print $1}' ../sha256sums.asc)
+            [ ${#H} -eq 64 ] || { echo "no sha256 for linux-6.18.$KV.tar.xz"; exit 1; }
+            sed -i "s/@LINUX_6_18_${KV}_SHA256@/$H/" target/linux/generic/kernel-6.18
+            ! grep -q '@LINUX_' target/linux/generic/kernel-6.18
+            git commit -qam "kernel-6.18: linux-6.18.$KV.tar.xz sha256 from kernel.org sha256sums.asc"
+          fi
+          cat target/linux/generic/kernel-6.18 | tee -a ../sources.txt
           # files/: rootfs overlay (first-boot uci-defaults); modes are kept, the build packs it into the squashfs
           cp -a ../bundle/files ./files
           find files -type f -exec ls -l {} \; | tee -a ../sources.txt
