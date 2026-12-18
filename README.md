@@ -17,7 +17,7 @@ the flash (run 48639100062); with LuCI 5,246,976 bytes, 1348 KiB over (run 48612
 
 | File | Purpose |
 |---|---|
-| `pins.env` | OpenWrt main `90fba92225` (2026-12-18, bcm47xx on 6.18.68; no vendored patches, pure upstream), packages/LuCI feed commits (feeds only used with `luci=true`) |
+| `pins.env` | OpenWrt main `4aa9595e80` (2026-12-18, bcm47xx on 6.18.68; no vendored patches, pure upstream), packages/LuCI feed commits (feeds only used with `luci=true`) |
 | `files/etc/uci-defaults/90-wrt160n-switch` | First boot only: puts switch ports 0–5 (WAN, LAN 1–4, CPU) in one untagged VLAN 1 (PVID 1), because DD-WRT's leftover NVRAM `vlan1ports=4 3 2 1 5*` makes `01_network` skip the switch setup and the BCM5325 then forwards only port↔CPU. `br-lan` stays on plain `eth0` (no 8021q needed). No-op on other boards or if a switch section exists |
 | `wrt160n.diffconfig` | Minimal package set (Wi-Fi, router services and package manager off), and the kernel size options OpenWrt normally sets only for `small_flash` targets (`-Os`, no kallsyms/debugfs/swap/cgroups/namespaces/seccomp/keys/MPTCP/multicast routing, stripped /proc) |
 | `check.sh` | pre / src / cfg / post checks; `post` fails if the TRX is larger than the flash (0x3B0000 bytes) and reports the room left for the jffs2 overlay |
