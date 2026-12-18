@@ -1,0 +1,8 @@
+run 50394162723 dry_run=true luci=0
+openwrt: 4aa9595e80abfc059e810fc72e691522540ccb31 2026-08-04 qualcommax: fix QCA8081 port egress corruption
+LINUX_VERSION-6.18 = .68
+LINUX_KERNEL_HASH-6.18.68 = 9d7f704852de64d324b3583de3c639762895dfb4a00ef788a7109ac6591e340b
+-rwxr-xr-x 1 runner runner 1687 Dec 18 21:41 files/etc/uci-defaults/90-wrt160n-switch
+CONFIG_LINUX_6_18=y
+CONFIG_IPV6=y
+KD=build_dir/target-mipsel_74kc_musl/linux-bcm47xx_mips74k/linux-6.18.68
