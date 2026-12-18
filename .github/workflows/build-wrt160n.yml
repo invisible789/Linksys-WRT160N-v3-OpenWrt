@@ -1,7 +1,7 @@
 name: Build Linksys WRT160N v3 (OpenWrt, kernel 6.18, minimal wired)
 
 # Linksys WRT160N v3 (bcm47xx/mips74k: BCM4716, BCM5325E switch, 4 MiB flash, 32 MiB RAM) image on OpenWrt's default bcm47xx
-# kernel 6.18 (OpenWrt main pinned in pins.env; patches/01 moves 6.18.67 to 6.18.68, hash from kernel.org's signed sha256sums.asc).
+# kernel 6.18 (OpenWrt main pinned in pins.env; 6.18.68 upstream, no vendored patches).
 # Stock network config from board detection; minimal wired package set: no Wi-Fi, firewall, DHCP/DNS server, PPP, STP daemon or
 # package manager (wrt160n.diffconfig) - all OpenWrt defaults were measured 900 KiB over the flash. Run from the Actions tab. No secrets are used.
 #
